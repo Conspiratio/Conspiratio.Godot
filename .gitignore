@@ -30,3 +30,6 @@ bin
 # Visuelle Abnahme: die Bilder des E2E-Durchlaufs (--screenshots / --bilder). Reproduzierbare
 # Ausgabe, die CI ohnehin als Artefakt "ansichten" hochlaedt - lokal schnell dreistellige MB.
 docs/ansichten/
+
+# Screenshot-Ernte fuer das Spielerhandbuch (Zwischenmaterial, jederzeit neu erzeugbar)
+ernte/
