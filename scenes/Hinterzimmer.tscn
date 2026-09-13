@@ -142,8 +142,28 @@ offset_bottom = 410.0
 text = "Ermordung"
 horizontal_alignment = 1
 
+[node name="AreaErpressung" type="Button" parent="."]
+layout_mode = 0
+offset_left = 1010.0
+offset_top = 687.0
+offset_right = 1310.0
+offset_bottom = 812.0
+flat = true
+
+[node name="LabelErpressung" type="Label" parent="."]
+visible = false
+layout_mode = 0
+theme_override_colors/font_color = Color(1, 0.843137, 0, 1)
+offset_left = 1056.0
+offset_top = 653.0
+offset_right = 1264.0
+offset_bottom = 685.0
+text = "Erpressung"
+horizontal_alignment = 1
+
 [connection signal="pressed" from="AreaBeziehungen" to="." method="_on_area_beziehungen_pressed"]
 [connection signal="pressed" from="AreaSabotage" to="." method="_on_area_sabotage_pressed"]
 [connection signal="pressed" from="AreaAnschwaerzen" to="." method="_on_area_anschwaerzen_pressed"]
 [connection signal="pressed" from="AreaSpionage" to="." method="_on_area_spionage_pressed"]
 [connection signal="pressed" from="AreaErmordung" to="." method="_on_area_ermordung_pressed"]
+[connection signal="pressed" from="AreaErpressung" to="." method="_on_area_erpressung_pressed"]

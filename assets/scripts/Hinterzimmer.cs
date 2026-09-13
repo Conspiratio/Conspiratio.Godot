@@ -8,13 +8,15 @@ namespace Conspiratio.Godot.assets.scripts;
 /// <summary>
 /// Das Hinterzimmer (Migration des Hinterzimmer-Bereichs aus dem WinForms-Client): von hier aus werden
 /// die verdeckten Aktionen gegen Amtsträger eingeleitet – Beziehungen pflegen, Sabotage, Anschwärzen,
-/// Spionage und Ermordung. Jeder Bereich öffnet die Weltkarte im passenden Modus; das Ziel wird über
-/// die Ämter-Ebene oder die Kontrahenten-Liste gewählt. Rechtsklick führt zurück ins Kontor.
+/// Spionage, Ermordung und Erpressung. Jeder Bereich öffnet die Weltkarte im passenden Modus; das
+/// Ziel wird über die Ämter-Ebene oder die Kontrahenten-Liste gewählt. Rechtsklick führt zurück
+/// ins Kontor.
 /// </summary>
 public partial class Hinterzimmer : Control
 {
 	private static readonly string[] AreaNamen =
-		{ "AreaBeziehungen", "AreaSabotage", "AreaAnschwaerzen", "AreaSpionage", "AreaErmordung" };
+		{ "AreaBeziehungen", "AreaSabotage", "AreaAnschwaerzen", "AreaSpionage", "AreaErmordung",
+		  "AreaErpressung" };
 
 	private Label _labelPlayerNameAndOffice;
 	private Label _labelPlaceDate;
@@ -94,6 +96,7 @@ public partial class Hinterzimmer : Control
 	private async void _on_area_anschwaerzen_pressed() => await OeffneKarte(2);
 	private async void _on_area_spionage_pressed() => await OeffneKarte(3);
 	private async void _on_area_ermordung_pressed() => await OeffneKarte(4);
+	private async void _on_area_erpressung_pressed() => await OeffneKarte(5);
 
 	private async System.Threading.Tasks.Task OeffneKarte(int modus)
 	{
