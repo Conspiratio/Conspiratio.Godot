@@ -263,8 +263,9 @@ public partial class Main : Control
 			Weltkarte, TestamentDialog, ProzentwertFestlegenDialog, UntergebeneDialog);
 	}
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
+	public override void _ExitTree()
 	{
+		// Der native Mauszeiger darf beim Beenden keine Textur des RenderingServers mehr halten.
+		Input.SetCustomMouseCursor(null);
 	}
 }

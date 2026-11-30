@@ -25,7 +25,7 @@ Headless smoke test (verifies scene loading and all `_Ready()` wiring; clean out
 & $godot --headless --path . --quit "res://scenes/Main.tscn"   # instantiate scene, run _Ready(), quit
 ```
 
-There are no automated tests in this repo. Playing requires the Godot 4.7 (.NET) editor; scenes (`.tscn`) and `project.godot` are edited there. When editing `.tscn` files textually, be careful: signal connections and NodePath exports live there.
+After import, `& $godot --headless --path . --script tests/local_game_startup.gd` exercises local-game setup through the first player handoff. Playing requires the Godot 4.7 (.NET) editor; scenes (`.tscn`) and `project.godot` are edited there. When editing `.tscn` files textually, be careful: signal connections and NodePath exports live there.
 
 ### Verifying a change (the standard loop)
 

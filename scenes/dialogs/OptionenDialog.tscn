@@ -1,11 +1,9 @@
-[gd_scene load_steps=6 format=3 uid="uid://optionendlg1"]
+[gd_scene load_steps=5 format=3 uid="uid://optionendlg1"]
 
 [ext_resource type="Script" path="res://assets/scripts/OptionenDialog.cs" id="1_optdlg"]
 [ext_resource type="Texture2D" uid="uid://cq1th2hp46uxa" path="res://assets/backgrounds/BackgroundDialog.png" id="2_optdlg"]
 [ext_resource type="Theme" uid="uid://bkne0d4c2vxts" path="res://assets/resources/standard_theme.tres" id="3_optdlg"]
 [ext_resource type="PackedScene" uid="uid://du838v21rp67t" path="res://scenes/controls/CheckBoxWithSounds.tscn" id="4_optdlg"]
-
-[sub_resource type="ButtonGroup" id="ButtonGroup_agg"]
 
 [node name="OptionenDialog" type="Control" groups=["Dialogs"]]
 layout_mode = 3
@@ -76,11 +74,13 @@ text = "Statistik anzeigen"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.16, 0.11, 0.05, 1)
 text = "Stützpunktereignisse der KI anzeigen"
+autowrap_mode = 2
 
 [node name="CheckMilitaer" parent="Rahmen/VBoxChecks" instance=ExtResource("4_optdlg")]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.16, 0.11, 0.05, 1)
 text = "Militärereignisse der KI anzeigen"
+autowrap_mode = 2
 
 [node name="VBoxSlider" type="VBoxContainer" parent="Rahmen"]
 layout_mode = 0
@@ -143,17 +143,14 @@ theme_override_constants/separation = 40
 [node name="CheckNiedrig" parent="Rahmen/HBoxAgg" instance=ExtResource("4_optdlg")]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.16, 0.11, 0.05, 1)
-button_group = SubResource("ButtonGroup_agg")
 text = "Niedrig"
 
 [node name="CheckMittel" parent="Rahmen/HBoxAgg" instance=ExtResource("4_optdlg")]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.16, 0.11, 0.05, 1)
-button_group = SubResource("ButtonGroup_agg")
 text = "Mittel"
 
 [node name="CheckHoch" parent="Rahmen/HBoxAgg" instance=ExtResource("4_optdlg")]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.16, 0.11, 0.05, 1)
-button_group = SubResource("ButtonGroup_agg")
 text = "Hoch"

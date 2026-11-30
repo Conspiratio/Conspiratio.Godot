@@ -7,7 +7,7 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7frbc"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1hjix"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_74uat"]
 
@@ -17,37 +17,22 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5nowa"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_db0am"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_link_focus"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(1, 1, 1, 0.75)
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-expand_margin_left = 2.0
-expand_margin_top = 2.0
-expand_margin_right = 2.0
-expand_margin_bottom = 2.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_r634o"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vegx6"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iafvx"]
-bg_color = Color(0.129412, 0.129412, 0.129412, 0.709804)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scroll_focus"]
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y4adj"]
 bg_color = Color(0.129412, 0.129412, 0.129412, 0.709804)
@@ -373,7 +358,7 @@ cache/0/32/0/kerning_overrides/32/0 = Vector2(0, 0)
 default_font = SubResource("1")
 Button/colors/font_color = Color(1, 0.878431, 0, 1)
 Button/font_sizes/font_size = 32
-Button/styles/focus = ExtResource("1_0qlb6")
+Button/styles/focus = SubResource("StyleBoxEmpty_focus")
 Button/styles/hover = ExtResource("1_0qlb6")
 Button/styles/hover_pressed = ExtResource("1_0qlb6")
 Button/styles/normal = ExtResource("1_0qlb6")
@@ -389,16 +374,21 @@ CheckBox/icons/radio_checked = ExtResource("2_lheqv")
 CheckBox/icons/radio_unchecked = ExtResource("3_043xn")
 CheckBox/icons/unchecked = ExtResource("3_043xn")
 CheckBox/styles/disabled = SubResource("StyleBoxEmpty_7frbc")
-CheckBox/styles/focus = SubResource("StyleBoxEmpty_1hjix")
+CheckBox/styles/focus = SubResource("StyleBoxEmpty_focus")
 CheckBox/styles/hover = SubResource("StyleBoxEmpty_74uat")
 CheckBox/styles/hover_pressed = SubResource("StyleBoxEmpty_hpdll")
 CheckBox/styles/normal = SubResource("StyleBoxEmpty_kxss4")
 CheckBox/styles/pressed = SubResource("StyleBoxEmpty_5nowa")
+HScrollBar/styles/scroll_focus = SubResource("StyleBoxFlat_scroll_focus")
+ItemList/styles/cursor = SubResource("StyleBoxEmpty_focus")
+ItemList/styles/cursor_unfocused = SubResource("StyleBoxEmpty_focus")
+ItemList/styles/focus = SubResource("StyleBoxEmpty_focus")
 Label/colors/font_color = Color(0, 0, 0, 1)
 Label/font_sizes/font_size = 32
 LabelItalic/base_type = &"Label"
 LabelItalic/colors/font_color = Color(0.462745, 0.443137, 0.443137, 1)
 LineEdit/font_sizes/font_size = 32
+LineEdit/styles/focus = SubResource("StyleBoxEmpty_focus")
 LinkButton/colors/font_color = Color(0, 0, 0, 1)
 LinkButton/colors/font_focus_color = Color(0.95, 0.95, 0.95, 1)
 LinkButton/colors/font_hover_color = Color(1, 0, 0, 1)
@@ -407,12 +397,12 @@ LinkButton/colors/font_pressed_color = Color(1, 1, 1, 1)
 LinkButton/constants/outline_size = 0
 LinkButton/constants/underline_spacing = 2
 LinkButton/font_sizes/font_size = 32
-LinkButton/styles/focus = SubResource("StyleBoxFlat_db0am")
+LinkButton/styles/focus = SubResource("StyleBoxEmpty_link_focus")
 OptionButton/colors/font_color = Color(1, 1, 1, 1)
 OptionButton/font_sizes/font_size = 32
 OptionButton/styles/disabled = SubResource("StyleBoxEmpty_r634o")
 OptionButton/styles/disabled_mirrored = SubResource("StyleBoxEmpty_vegx6")
-OptionButton/styles/focus = SubResource("StyleBoxFlat_iafvx")
+OptionButton/styles/focus = SubResource("StyleBoxEmpty_focus")
 OptionButton/styles/hover = SubResource("StyleBoxFlat_y4adj")
 OptionButton/styles/hover_mirrored = SubResource("StyleBoxFlat_hptf6")
 OptionButton/styles/hover_pressed = SubResource("StyleBoxFlat_v7wqk")
@@ -424,5 +414,7 @@ OptionButton/styles/pressed_mirrored = SubResource("StyleBoxEmpty_oaqcm")
 PopupMenu/font_sizes/font_separator_size = 32
 PopupMenu/font_sizes/font_size = 32
 PopupMenu/font_sizes/title_font_size = 32
+ScrollContainer/styles/focus = SubResource("StyleBoxEmpty_focus")
 TextEdit/font_sizes/font_size = 32
 VBoxContainer/constants/separation = 10
+VScrollBar/styles/scroll_focus = SubResource("StyleBoxFlat_scroll_focus")

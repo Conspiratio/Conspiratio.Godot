@@ -29,6 +29,8 @@ dotnet build
 
 Playing and editing happens through the Godot editor. The main scene is `res://scenes/Title.tscn` (intro) → right-click/Esc → `res://scenes/Main.tscn`.
 
+Close the running Windows game before replacing `bin\Conspiratio.exe`, or export to a separate directory. Godot reads resources such as music and voice lines from the executable during play; replacing it mid-session can cause import errors even when the new build contains the files.
+
 A quick smoke test without the editor (loads the main scene headless and runs the `_Ready()` wiring of all dialogs – clean output means success):
 
 ```powershell
@@ -36,7 +38,9 @@ A quick smoke test without the editor (loads the main scene headless and runs th
 & $godot --headless --path . --quit "res://scenes/Main.tscn"   # instantiate scene, run _Ready(), quit
 ```
 
-There are no automated tests in this repository.
+After importing, run `& $godot --headless --path . --script tests/local_game_startup.gd` to exercise local-game setup. It clicks through the menus, creates nine hot-seat players and checks the first Kontor handoff without writing a save.
+
+Run `& $godot --headless --path . --script tests/main_menu.gd` to check the Options layout, AI aggression selection and modal dialogs over the save menus. It uses temporary client settings.
 
 ### Conspiratio.Lib dependency
 

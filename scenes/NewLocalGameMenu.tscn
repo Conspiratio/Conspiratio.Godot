@@ -271,6 +271,20 @@ offset_bottom = 0.199982
 button_group = ExtResource("3_h8m3y")
 text = "8"
 
+[node name="CheckBox9Player" parent="." instance=ExtResource("4_l7peb")]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.437
+anchor_top = 0.356
+anchor_right = 0.47
+anchor_bottom = 0.392
+offset_left = 0.0
+offset_top = -0.399994
+offset_right = 0.0
+offset_bottom = 0.199982
+button_group = ExtResource("3_h8m3y")
+text = "9"
+
 [node name="CheckBoxCheatmodus" parent="." instance=ExtResource("4_l7peb")]
 layout_mode = 1
 anchors_preset = -1

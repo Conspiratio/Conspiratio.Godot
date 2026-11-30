@@ -58,6 +58,9 @@ clip_text = true
 
 [node name="LinkButtonYes" parent="Panel/NinePatchRect" instance=ExtResource("3_a7ax2")]
 layout_mode = 0
+focus_mode = 2
+focus_next = NodePath("../LinkButtonNo")
+focus_previous = NodePath("../LinkButtonNo")
 offset_left = 106.0
 offset_top = 270.0
 offset_right = 267.0
@@ -67,6 +70,9 @@ text = "Auf jeden Fall!"
 
 [node name="LinkButtonNo" parent="Panel/NinePatchRect" instance=ExtResource("3_a7ax2")]
 layout_mode = 0
+focus_mode = 2
+focus_next = NodePath("../LinkButtonYes")
+focus_previous = NodePath("../LinkButtonYes")
 offset_left = 425.0
 offset_top = 269.0
 offset_right = 586.0
