@@ -369,6 +369,14 @@ public partial class Weltkarte : Control, IPolitischeWeltkarteDialog
 
 	private void FlaggenAktualisieren(bool einblenden)
 	{
+		if (!einblenden)
+		{
+			if (_flaggen != null)
+				foreach (var flagge in _flaggen)
+					flagge?.Hide();
+			return;
+		}
+
 		if (_flaggen == null)
 		{
 			_flaggen = new TextureRect[SW.Statisch.GetMaxStadtID()];
@@ -394,7 +402,7 @@ public partial class Weltkarte : Control, IPolitischeWeltkarteDialog
 		for (int stadtId = SW.Statisch.GetMinStadtID(); stadtId < SW.Statisch.GetMaxStadtID(); stadtId++)
 		{
 			// Die Flagge weht, wenn der Spieler in der Stadt eine Präsenz hat (Haus oder Werkstätte mit Lager)
-			bool flaggeZeigen = einblenden && _handelsManager.HatPraesenzInStadt(stadtId);
+			bool flaggeZeigen = _handelsManager.HatPraesenzInStadt(stadtId);
 
 			_flaggen[stadtId].Visible = flaggeZeigen;
 

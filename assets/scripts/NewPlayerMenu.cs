@@ -105,9 +105,10 @@ public partial class NewPlayerMenu : Control
 
 	public override async void _Input(InputEvent @event)
 	{
-		if (!Input.IsActionPressed("ui_next_or_close"))
+		if (!@event.IsActionPressed("ui_next_or_close"))
 			return;
 
+		GetViewport().SetInputAsHandled();
 		SetProcessInput(false);
 
 		if (await SW.UI.YesNoQuestion.ShowDialogText("Wollt Ihr die Spielerstellung komplett abbrechen?") !=
@@ -136,9 +137,8 @@ public partial class NewPlayerMenu : Control
 		_labelResourceCost.Text = "Gezielte Wahl kostet " + SW.Statisch.GetNSPRohwahlKosten() + " Taler, zufällig ist kostenlos";
 		_lineEditPlayerName.MaxLength = SW.Statisch.GetMaxNameLength();
 
-		PrepareNextPlayer();
-
 		Show();
+		PrepareNextPlayer();
 		SetProcessInput(true);
 	}
 
@@ -231,6 +231,9 @@ public partial class NewPlayerMenu : Control
 
 	private async void _on_button_create_player_pressed()
 	{
+		if (!IsProcessingInput())
+			return;
+
 		SetProcessInput(false);
 
 		if (!_playerSetupManager.ValidateName(_lineEditPlayerName.Text, out string error))

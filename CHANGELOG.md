@@ -7,10 +7,19 @@ _Unreleased_
 ### [DE]
 
 #### Geändert
+- Anklickbare Textlinks in Dialogen zeigen den Tastaturfokus weiterhin durch ihre Schriftfarbe, aber ohne rechteckigen Rahmen. Beim Überfahren mit der Maus bleibt die rote Hervorhebung erhalten.
+- Auch Schaltflächen, Eingabefelder, Auswahllisten und Scrollbereiche zeigen keinen zusätzlichen Fokusrahmen mehr. In der Spielstandliste bleibt die ausgewählte Zeile hervorgehoben.
 - Stadt-/Produktionsansicht optisch an die WinForms-Vorlage angeglichen: Kopfzeile in der richtigen Reihenfolge (Taler links, Ort und Datum rechts, Spielername samt Amt zentriert in einer zweiten Zeile darunter). Die Kopfzeile des Kontors wurde entsprechend angeglichen (gleiches Layout).
 - Schriftfarben in der Stadtansicht der Vorlage angepasst: Preis und Bestand im Rohstoffbereich (auf der Steinwand) jetzt in Gold mit dunklem Rand für bessere Lesbarkeit; die Produktionszeilen auf dem Pergament in Schwarz, ungültige (0-)Werte in Rot.
 
 #### Behoben
+- Spielstände mit Stützpunkt-Einheiten wie `ZollSoeldner` lassen sich wieder laden und fortsetzen (Conspiratio.Lib 3.97.0). Wird der zuletzt verwendete Spielstand gelöscht, verweist „Spiel fortsetzen“ auf den neuesten verbleibenden Stand; ohne Spielstände ist die Schaltfläche deaktiviert.
+- Beim Beenden wird die Textur des Mauszeigers vor dem Vulkan-Renderer freigegeben. Damit entfallen die zugehörigen Texturwarnungen nach dem Verlassen des Hauptmenüs oder eines Spiels.
+- Beim Laden, Löschen und Fortsetzen eines Spielstands erscheinen Rückfragen und Meldungen vor dem aufrufenden Menü und lassen sich dort bedienen.
+- In den Einstellungen brechen lange Beschriftungen der KI-Ereignisse innerhalb der linken Spalte um und überdecken die Lautstärkeregler nicht mehr.
+- Unter „Aggressivität der KI-Spieler“ ist nur noch eine Stufe gleichzeitig markiert. Die Wahl einer anderen Stufe hebt die vorherige Auswahl auf.
+- Bei der Wahl der Heimatstadt lädt die Weltkarte kein Spielerbanner mehr. Dadurch entfällt die Fehlermeldung zu `ban0.png` während der Spielerstellung.
+- Lokale Spiele lassen sich wie im WinForms-Client mit bis zu neun Spielern anlegen. Ein Rechtsklick oder Esc schließt die Meldung über einen ungültigen Spielnamen, ohne gleichzeitig den Abbruchdialog zu öffnen.
 - Ingame-Menü (Esc): Das Menü "flackerte" gelegentlich, weil ein einzelner Tastendruck die Aktion mehrfach auslöste – jetzt wird nur noch auf das diskrete Drücken reagiert und die Menü-Eingabe erst nach dem öffnenden Input-Frame aktiviert.
 - Ingame-Menü: Beim Öffnen der Optionen bleibt das Menü nicht mehr im Vordergrund, sondern wird ausgeblendet, solange das Optionsfenster offen ist.
 - Startmusik (Intro) und Abschlussmusik (Outro) laufen nicht mehr in Endlosschleife, sondern spielen wie vorgesehen einmalig.
@@ -84,10 +93,19 @@ _Unreleased_
 ### [EN]
 
 #### Changed
+- Dialog text links keep their keyboard-focus color and red hover highlight without drawing a rectangular focus border.
+- Buttons, text fields, dropdowns, lists and scrolling areas no longer draw an extra focus rectangle. The selected save remains highlighted.
 - City/production view aligned visually with the WinForms original: header in the correct order (taler on the left, place and date on the right, player name incl. office centred on a second line below). The Kontor header was aligned accordingly (same layout).
 - Font colours in the city view adjusted to the original: price and stock in the resource area (on the stone wall) are now gold with a dark outline for readability; the production lines on the parchment are black, invalid (zero) values red.
 
 #### Fixed
+- Games containing stronghold units such as `ZollSoeldner` can be loaded and continued again (Conspiratio.Lib 3.97.0). Deleting the last-used save makes Continue use the newest remaining save, or disables it if none remain.
+- Exiting from the main menu or a game now releases the custom cursor before Vulkan shuts down, avoiding leaked-texture warnings.
+- Prompts and messages now open in front of the save menus when loading, deleting, or continuing a game.
+- Long AI event labels in Options now wrap within the left column instead of overlapping the volume controls.
+- Selecting a different AI aggression level in Options now clears the previous selection.
+- Choosing a home city no longer logs a missing `ban0.png` error. The map only loads a player's banner in modes that display flags.
+- Local games now support up to nine players, as in the WinForms client. Right-click or Esc dismisses an invalid game name message without also opening the cancellation prompt.
 - In-game menu (Esc): the menu occasionally "flickered" because a single key press triggered the action several times – it now only reacts to the discrete press and enables the menu input only after the opening input frame.
 - In-game menu: when opening the options, the menu no longer stays in front but is hidden while the options window is open.
 - Intro and outro music no longer loop endlessly but play once as intended.

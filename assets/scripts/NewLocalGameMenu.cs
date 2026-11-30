@@ -1,4 +1,3 @@
-using System.IO;
 using Conspiratio.Godot.assets.scripts.controls;
 using Conspiratio.Godot.assets.scripts.managers;
 using Conspiratio.Lib.Allgemein;
@@ -36,8 +35,7 @@ public partial class NewLocalGameMenu : Control
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
-		var savegamePath = Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData), "Conspiratio");
-		_newGameManager = new NewGameManager(savegamePath);
+		_newGameManager = new NewGameManager(ClientSettings.SavegamePath);
 
 		_lineEditGameName = GetNode<LineEdit>(LineEditGameNamePath);
 		_lineEditGameName.MaxLength = _newGameManager.MaxLengthOfGameName;
@@ -62,9 +60,10 @@ public partial class NewLocalGameMenu : Control
 
 	public override async void _Input(InputEvent @event)
 	{
-		if (!Input.IsActionPressed("ui_next_or_close"))
+		if (!@event.IsActionPressed("ui_next_or_close"))
 			return;
 
+		GetViewport().SetInputAsHandled();
 		SetProcessInput(false);
 
 		if (await SW.UI.YesNoQuestion.ShowDialogText("Wollt Ihr die Erstellung eines neuen Spiels wirklich abbrechen?") !=
@@ -85,12 +84,22 @@ public partial class NewLocalGameMenu : Control
 
 	public void ShowAndEnableInput()
 	{
+		_lineEditGameName.Clear();
+		_checkBox1Player.ButtonPressed = true;
+		_checkBoxCheatmodus.ButtonPressed = false;
+		_checkBoxTestmodus.ButtonPressed = false;
+		_checkBoxShowDeaths.ButtonPressed = false;
 		Show();
 		SetProcessInput(true);
+		_lineEditGameName.GrabFocus();
 	}
 
 	private async void _on_button_create_game_pressed()
 	{
+		if (!IsProcessingInput())
+			return;
+
+		SetProcessInput(false);
 		_lineEditGameName.Text = _newGameManager.SanitizeName(_lineEditGameName.Text);
 
 		if (!_newGameManager.CreateNewGame(_lineEditGameName.Text, GetSelectedPlayerCount(),
@@ -98,6 +107,8 @@ public partial class NewLocalGameMenu : Control
 			    _checkBoxTestmodus.ButtonPressed, out string error))
 		{
 			await SW.UI.ShowText.ShowDialog(error);
+			SetProcessInput(true);
+			_lineEditGameName.GrabFocus();
 			return;
 		}
 

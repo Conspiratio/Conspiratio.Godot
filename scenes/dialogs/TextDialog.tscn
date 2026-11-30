@@ -57,6 +57,7 @@ clip_text = true
 
 [node name="LinkButtonClose" parent="Panel/NinePatchRect" instance=ExtResource("3_txtdg")]
 layout_mode = 0
+focus_mode = 2
 offset_left = 265.0
 offset_top = 270.0
 offset_right = 426.0

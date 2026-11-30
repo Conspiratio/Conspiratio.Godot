@@ -51,6 +51,11 @@ public partial class OptionenDialog : Control
 		_checkMittel = GetNode<controls.CheckBoxWithSounds>("Rahmen/HBoxAgg/CheckMittel");
 		_checkHoch = GetNode<controls.CheckBoxWithSounds>("Rahmen/HBoxAgg/CheckHoch");
 
+		var aggressivitaetsGruppe = new ButtonGroup();
+		_checkNiedrig.ButtonGroup = aggressivitaetsGruppe;
+		_checkMittel.ButtonGroup = aggressivitaetsGruppe;
+		_checkHoch.ButtonGroup = aggressivitaetsGruppe;
+
 		_checkMusikAus.Toggled += OnMusikAusgeschaltet;
 		_checkTipps.Toggled += an => ClientSettings.TippsAnzeigen = an;
 		_checkStatistik.Toggled += an => ClientSettings.StatistikAnzeigen = an;

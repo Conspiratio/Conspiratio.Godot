@@ -31,9 +31,10 @@ public partial class LoadGameDialog : Control
 
 	public override void _Input(InputEvent @event)
 	{
-		if (!Input.IsActionPressed("ui_next_or_close"))
+		if (!@event.IsActionPressed("ui_next_or_close"))
 			return;
 
+		GetViewport().SetInputAsHandled();
 		SoundManager.Instance.PlayRightClick();
 		HideAndDisableInput();
 		_main.LocalGameDialog.ShowAndEnableInput();
@@ -77,6 +78,9 @@ public partial class LoadGameDialog : Control
 
 	private async void _on_link_button_load_pressed()
 	{
+		if (!IsProcessingInput())
+			return;
+
 		string name = GetAusgewaehlterSpielstand();
 
 		if (name == null)
@@ -103,6 +107,9 @@ public partial class LoadGameDialog : Control
 
 	private async void _on_link_button_delete_pressed()
 	{
+		if (!IsProcessingInput())
+			return;
+
 		string name = GetAusgewaehlterSpielstand();
 
 		if (name == null)
@@ -111,9 +118,18 @@ public partial class LoadGameDialog : Control
 		SetProcessInput(false);
 
 		if (await SW.UI.YesNoQuestion.ShowDialogText("Wollt Ihr den Spielstand\n" + name + "\nwirklich löschen?") == DialogResultGame.Yes)
-			_speicherManager.Loeschen(name);
-
-		PopulateSpielstaende();
+		{
+			if (_speicherManager.Loeschen(name))
+			{
+				PopulateSpielstaende();
+				if (ClientSettings.LetzterSpielstand == name)
+					ClientSettings.LetzterSpielstand = _spielstandNamen.Count > 0 ? _spielstandNamen[0] : "";
+			}
+			else
+			{
+				await SW.UI.ShowText.ShowDialog("Der Spielstand „" + name + "“ konnte nicht gelöscht werden.");
+			}
+		}
 
 		if (Visible)
 			SetProcessInput(true);

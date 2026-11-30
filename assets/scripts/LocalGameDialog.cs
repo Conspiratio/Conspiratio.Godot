@@ -15,6 +15,7 @@ public partial class LocalGameDialog : Control
 	{
 		_main = GetParent<Main>();
 		_buttonContinueGame = GetNode<Button>("Panel/NinePatchRect/ButtonContinueGame");
+		SetProcessInput(false);
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -24,9 +25,10 @@ public partial class LocalGameDialog : Control
 
 	public override void _Input(InputEvent @event)
 	{
-		if (!Input.IsActionPressed("ui_next_or_close"))
+		if (!@event.IsActionPressed("ui_next_or_close"))
 			return;
 
+		GetViewport().SetInputAsHandled();
 		HideAndDisableInput();
 	}
 
@@ -58,6 +60,9 @@ public partial class LocalGameDialog : Control
 
 	private async void _on_button_continue_game_pressed()
 	{
+		if (!IsProcessingInput())
+			return;
+
 		SetProcessInput(false);
 
 		var speicherManager = new SpeicherManager(ClientSettings.SavegamePath);

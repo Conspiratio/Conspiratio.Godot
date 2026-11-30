@@ -34,9 +34,10 @@ public partial class YesNoDialog : Control, IYesNoQuestion
 	
 	public override void _Input(InputEvent @event)
 	{
-		if (!Input.IsActionPressed("ui_next_or_close")) 
+		if (!@event.IsActionPressed("ui_next_or_close"))
 			return;
 		
+		GetViewport().SetInputAsHandled();
 		SoundManager.Instance.PlayRightClick();
 		CloseDialog(DialogResultGame.Cancel);
 	}
@@ -47,7 +48,9 @@ public partial class YesNoDialog : Control, IYesNoQuestion
 		_linkButtonYes.Text = textYes;
 		_linkButtonNo.Text = textNo;
 		
+		MoveToFront();
 		Show();
+		_linkButtonNo.GrabFocus();
 		SetProcessInput(true);
 		return await CloseDialogTask();
 	}
