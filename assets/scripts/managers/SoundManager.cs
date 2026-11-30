@@ -129,6 +129,15 @@ public partial class SoundManager : Node
 	private Tween _musikTween;
 	private readonly RandomNumberGenerator _rng = new();
 
+	/// <summary>
+	/// Headless (Smoke-Test, E2E-Durchlauf) gibt es kein Audiogerät, also auch keine Musik. Mehr als
+	/// Stille wäre schädlich: Der Dummy-Treiber räumt eine laufende Wiedergabe beim Beenden nicht ab,
+	/// Godot meldet dann „ERROR: resources still in use at exit" – und genau auf <c>ERROR:</c> schlägt
+	/// der Smoke-Test in CI an. Stoppen und Leeren der Player beim Beenden genügte nicht (gemessen:
+	/// vier von sechs Läufen leckten weiter), denn die Wiedergabe hält der AudioServer selbst.
+	/// </summary>
+	private bool _ohneAudioausgabe;
+
 	public override void _Ready()
 	{
 		Instance = this;
@@ -159,6 +168,8 @@ public partial class SoundManager : Node
 
 		// Gespeicherte Lautstärke-Einstellungen auf die Audio-Busse anwenden.
 		AudioEinstellungen.AlleAnwenden();
+
+		_ohneAudioausgabe = DisplayServer.GetName() == "headless";
 	}
 
 	// --- Klang-Effekte (Aufrufe bleiben abwärtskompatibel) ---
@@ -255,6 +266,9 @@ public partial class SoundManager : Node
 	/// </summary>
 	public void SpieleMusik(MusikKategorie kategorie)
 	{
+		if (_ohneAudioausgabe)
+			return;
+
 		if (kategorie == _aktuelleKategorie && _musik.Playing)
 			return;
 
