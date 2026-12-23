@@ -128,6 +128,11 @@ public partial class E2eTreiber
 			await Schiesse(nameof(NewPlayerMenu));
 			Druecke(spielerMenue, "ButtonCreatePlayer");
 			await NaechsterFrame();
+
+			// Die Bestätigung „… wurde erstellt" erst schließen: Solange sie offen ist, nimmt das Menü
+			// keinen weiteren Klick an. Nach dem letzten Spieler geht es stattdessen in den Kontor.
+			if (i < spieler && !await WarteBisBildschirmZurueck(nameof(NewPlayerMenu), "Erstellen von Spieler " + i))
+				return false;
 		}
 
 		if (!await WarteBisKontorBereit())

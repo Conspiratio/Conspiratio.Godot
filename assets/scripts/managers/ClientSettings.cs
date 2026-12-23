@@ -11,6 +11,7 @@ namespace Conspiratio.Godot.assets.scripts.managers;
 public static class ClientSettings
 {
 	private const string ConfigPath = "user://client.cfg";
+	private const string SpielstandVariable = "CONSPIRATIO_SPIELSTAENDE";
 
 	/// <summary>Umgelenkter Spielstandordner (siehe <see cref="UeberschreibeSavegamePath"/>); sonst null.</summary>
 	private static string _savegamePathUmgelenkt;
@@ -18,9 +19,13 @@ public static class ClientSettings
 	/// <summary>
 	/// Der Ordner, in dem die Spielstände liegen (identisch mit dem WinForms-Client,
 	/// damit beide Clients dieselben Spielstände sehen).
+	///
+	/// Die Umgebungsvariable <c>CONSPIRATIO_SPIELSTAENDE</c> lenkt ihn um. Sie ist für die Menütests in
+	/// <c>tests/</c> da: Aus GDScript ist <see cref="UeberschreibeSavegamePath"/> nicht erreichbar.
 	/// </summary>
 	public static string SavegamePath =>
 		_savegamePathUmgelenkt ??
+		(OS.HasEnvironment(SpielstandVariable) ? OS.GetEnvironment(SpielstandVariable) : null) ??
 		Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData), "Conspiratio");
 
 	/// <summary>
@@ -38,6 +43,15 @@ public static class ClientSettings
 		_savegamePathUmgelenkt = pfad;
 		Directory.CreateDirectory(pfad);
 	}
+
+	/// <summary>
+	/// Im Spielstandordner liegen auch die Profile und die Bestenliste, ebenfalls als JSON. Ohne diese
+	/// Prüfung stünden sie als „profile“ und „highscores“ in den Spielstandlisten und ließen sich dort
+	/// löschen oder überschreiben.
+	/// </summary>
+	public static bool IstSpielstandName(string name) =>
+		!string.Equals(name, "profile", StringComparison.OrdinalIgnoreCase) &&
+		!string.Equals(name, "highscores", StringComparison.OrdinalIgnoreCase);
 
 	public static string LetzterSpielstand
 	{

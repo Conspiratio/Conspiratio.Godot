@@ -50,12 +50,19 @@ code block and breaks the list. Eight such lines were committed unnoticed before
 
 Playing requires the Godot 4.7 (.NET) editor; scenes (`.tscn`) and `project.godot` are edited there. When editing `.tscn` files textually, be careful: signal connections and NodePath exports live there.
 
-**Where the tests are:** this repo has none — the game rules are covered by xUnit tests in the Lib
+**Where the tests are:** the game rules are covered by xUnit tests in the Lib
 (`Conspiratio.Lib.Tests`, run with `dotnet test`). Since logic belongs in the Lib anyway, **a new feature
 is normally accompanied by tests there**, not here. What stays manual on this side is the presentation:
 scene loading, layout and interaction. `.github/workflows/build.yml` guards the mechanical part on every
 push — it builds and runs the headless smoke test, which also fails when the referenced
 `Conspiratio.Lib` version is not published on nuget.org.
+
+Two GDScript tests in `tests/` click through the menus and run in CI as well:
+`local_game_startup.gd` (nine hot-seat players up to the first turn) and `main_menu.gd` (options, dialogs
+above the save menus, deleting saves). Run them with
+`& $godot --headless --path . --script tests/main_menu.gd`. Both redirect `user://` and, through the
+environment variable `CONSPIRATIO_SPIELSTAENDE`, the save folder — keep that when adding a test, since the
+real folder also holds the player's `profile.json`.
 
 ### Verifying a change (the standard loop)
 

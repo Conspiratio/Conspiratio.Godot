@@ -48,7 +48,11 @@ public partial class YesNoDialog : DialogBase, IYesNoQuestion
 
 		PasseGroesseAnText(textQuestion);
 
-		return ShowAndAwait();
+		// Der Tastaturfokus liegt auf der ablehnenden Antwort, damit ein unbedachtes Enter nichts auslöst.
+		// Er bleibt unsichtbar, bis jemand die Tastatur benutzt – sonst wirkte „Nein“ schon vorgewählt.
+		var antwort = ShowAndAwait();
+		_linkButtonNo.GrabFocus(hideFocus: true);
+		return antwort;
 	}
 
 	/// <summary>

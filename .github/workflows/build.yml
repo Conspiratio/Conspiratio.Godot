@@ -66,6 +66,20 @@ jobs:
             exit 1
           fi
 
+      # Klickt sich mit echten Mausereignissen durch die Menüs: neun Spieler anlegen, Optionen, Dialoge
+      # über den Spielstandmenüs, Spielstände löschen. Beide Tests melden Fehler über den Exit-Code.
+      - name: Menütests
+        timeout-minutes: 5
+        run: |
+          set -o pipefail
+          for test in local_game_startup main_menu; do
+            $GODOT --headless --path . --script tests/$test.gd 2>&1 | tee menuetest.log
+            if grep -qE "SCRIPT ERROR|Unhandled exception" menuetest.log; then
+              echo "::error::Der Menütest $test hat Skriptfehler gemeldet (siehe Ausgabe oben)."
+              exit 1
+            fi
+          done
+
       # Spielt ein komplettes Spiel im Hot-Seat über mehrere Jahre: Zugbeginn, Rundgang durch die
       # Bereiche des Kontors, Zugende, Abrechnung, Wahlen, Jahresende-Ereignisse und zum Schluss eine
       # Speichern-/Laden-Probe. Der Treiber beendet sich mit Code 1, wenn der Ablauf hängt oder der
