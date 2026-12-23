@@ -199,12 +199,16 @@ jobs:
           name: pakete
           path: pakete
 
+      # Eigener Schritt mit PowerShell: Die Git-Bash des Windows-Runners kennt kein unzip.
+      - name: Entpacken
+        shell: pwsh
+        run: Expand-Archive -Path (Get-Item pakete/*-Windows.zip) -DestinationPath .
+
       - name: Windows-Fassung spielen lassen
         timeout-minutes: 15
         shell: bash
         run: |
           set -o pipefail
-          unzip -q pakete/*-Windows.zip
           cd Conspiratio
           printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n' > override.cfg
           ./Conspiratio.exe --headless -- --jahre=5 --spieler=2 2>&1 | tee probe.log
