@@ -64,10 +64,11 @@ columns = 2
 
 [node name="LinkButtonClose" parent="Panel/NinePatchRect" instance=ExtResource("3_abrdg")]
 layout_mode = 0
-offset_left = 220.0
+offset_left = 300.5
 offset_top = 698.0
-offset_right = 381.0
+offset_right = 300.5
 offset_bottom = 738.0
+grow_horizontal = 2
 theme = ExtResource("4_abrdg")
 text = "Weiter"
 

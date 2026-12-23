@@ -66,10 +66,11 @@ autowrap_mode = 3
 
 [node name="LinkStadt" parent="Panel/NinePatchRect" instance=ExtResource("3_bsdlg")]
 layout_mode = 0
-offset_left = 210.0
+offset_left = 360.0
 offset_top = 205.0
-offset_right = 510.0
+offset_right = 360.0
 offset_bottom = 245.0
+grow_horizontal = 2
 theme = ExtResource("4_bsdlg")
 text = "Stadt:"
 
@@ -104,10 +105,11 @@ text = "ein Hospital"
 
 [node name="LinkButtonClose" parent="Panel/NinePatchRect" instance=ExtResource("3_bsdlg")]
 layout_mode = 0
-offset_left = 270.0
+offset_left = 360.0
 offset_top = 490.0
-offset_right = 450.0
+offset_right = 360.0
 offset_bottom = 530.0
+grow_horizontal = 2
 theme = ExtResource("4_bsdlg")
 text = "Schließen"
 

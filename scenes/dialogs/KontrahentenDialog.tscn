@@ -101,10 +101,11 @@ text = "►►"
 
 [node name="LinkButtonClose" parent="Panel/NinePatchRect" instance=ExtResource("3_kodlg")]
 layout_mode = 0
-offset_left = 280.0
+offset_left = 360.0
 offset_top = 585.0
-offset_right = 440.0
+offset_right = 360.0
 offset_bottom = 620.0
+grow_horizontal = 2
 text = "Schließen"
 
 [connection signal="pressed" from="Panel/NinePatchRect/HBoxNav/ButtonZurueck5" to="." method="_on_button_zurueck5_pressed"]

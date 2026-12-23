@@ -1,6 +1,6 @@
 ﻿# Changelog Conspiratio Godot
 
-## 1.0.0-godot
+## 0.9.0-godot-beta
 
 _Unreleased_
 
@@ -69,6 +69,7 @@ _Unreleased_
 
 - Silber lässt sich wieder fördern: In Icepike, Hilligen, Dragonrock und Crowbrigde fehlte der Werkstattplatz dafür vollständig.
 - Ein Duell kommt jetzt auch zustande, wenn der Gegner über die Schaltfläche „Liste“ gewählt wird. Bisher öffneten sich dort nur seine Details.
+- „Weiter“ steht bei der Wahl jetzt mittig, ebenso „Schließen“ und ähnliche Knöpfe in 19 weiteren Dialogen.
 - Im Dialog „Ein Bauwerk stiften“ überdeckt der Hinweistext nicht mehr die Stadtauswahl.
 - „Spiel fortsetzen“ verweist nach dem Löschen des zuletzt verwendeten Spielstands auf den neuesten verbleibenden; gibt es keinen mehr, ist die Schaltfläche deaktiviert. Ein fehlgeschlagenes Löschen wird gemeldet.
 - Die Spielstandlisten zeigen die Profile und die Bestenliste nicht mehr als Spielstände „profile“ und „highscores“ an. Dort ließen sie sich versehentlich löschen oder überschreiben.
@@ -284,6 +285,7 @@ _Unreleased_
 
 - Silver can be mined again: in Icepike, Hilligen, Dragonrock and Crowbrigde the workshop slot for it was missing entirely.
 - A duel now also takes place when the opponent is chosen through the "Liste" button. Previously only their details opened there.
+- "Weiter" is now centred during elections, as are "Schließen" and similar buttons in 19 other dialogs.
 - In the "Ein Bauwerk stiften" dialog the hint no longer covers the city selection.
 - After deleting the last used save, "Continue" points to the newest remaining one, or is disabled if none is left. A failed deletion is reported.
 - The save lists no longer show the profiles and the highscore list as saves named "profile" and "highscores". They could be deleted or overwritten there by accident.

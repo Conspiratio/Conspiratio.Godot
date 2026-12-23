@@ -216,10 +216,11 @@ offset_bottom = 580.0
 text = "Haus bauen"
 
 [node name="LinkButtonClose" parent="Rahmen" instance=ExtResource("5_ch")]
-offset_left = 400.0
+offset_left = 480.0
 offset_top = 645.0
-offset_right = 560.0
+offset_right = 480.0
 offset_bottom = 685.0
+grow_horizontal = 2
 text = "Schließen"
 
 [connection signal="text_submitted" from="Rahmen/LineEditTaler" to="." method="_on_line_edit_taler_text_submitted"]

@@ -75,10 +75,11 @@ theme_override_constants/separation = 12
 
 [node name="LinkButtonClose" parent="Panel/NinePatchRect" instance=ExtResource("3_bwdlg")]
 layout_mode = 0
-offset_left = 330.0
+offset_left = 420.0
 offset_top = 525.0
-offset_right = 510.0
+offset_right = 420.0
 offset_bottom = 565.0
+grow_horizontal = 2
 theme = ExtResource("4_bwdlg")
 text = "Schließen"
 

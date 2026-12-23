@@ -71,10 +71,11 @@ placeholder_text = "Name des Spielstands"
 
 [node name="LinkButtonSave" parent="Panel/NinePatchRect" instance=ExtResource("3_svg")]
 layout_mode = 0
-offset_left = 230.0
+offset_left = 320.0
 offset_top = 455.0
-offset_right = 410.0
+offset_right = 320.0
 offset_bottom = 495.0
+grow_horizontal = 2
 theme = ExtResource("4_svg")
 text = "Speichern"
 
