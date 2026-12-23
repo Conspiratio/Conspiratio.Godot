@@ -1,6 +1,6 @@
 ﻿# Changelog Conspiratio Godot
 
-## 1.0.0-godot
+## 0.9.0-godot-beta
 
 _Unreleased_
 
@@ -21,6 +21,8 @@ _Unreleased_
 - Die Jahresabrechnung weist den neuen **Kapazitätsunterhalt** aus: Die n-te betriebene Produktionsstätte kostet das n-Fache eines Tausendstels der Grundeinheit im Jahr (Conspiratio.Lib). Er tritt neben den Unterhalt der besessenen Werkstätten — wer hält und nicht produziert, zahlt weiterhin nur jenen; wer groß produziert, zahlt zusätzlich diesen. Das Positionsraster des Dialogs trägt dafür eine 15. Zeile: Pergament und Schaltfläche sind um 45 px nach unten gerückt, weil der Knopf sonst unmittelbar auf der letzten Zeile säße (im Bildnachweis geprüft).
 #### Geändert
 
+- Vor Gericht nennt der Prozess jetzt die Beweislast, die der Kläger über seine Spione gesammelt hat. Sie bestimmt Schuldspruch und Strafmaß mit, war aber nirgends zu sehen.
+- Der Hilfe-Knopf im Hauptmenü öffnet das neue Spielerhandbuch auf conspiratio.net.
 - Lokale Spiele lassen sich wie im WinForms-Client mit bis zu neun Spielern anlegen.
 - Meldungen und Ja/Nein-Fragen lassen sich mit der Tastatur bedienen: Tab wechselt die Antwort, Enter bestätigt. Vorausgewählt ist die ablehnende Antwort; die Auswahl wird erst sichtbar, wenn die Tastatur benutzt wird.
 - Schaltflächen, Eingabefelder, Listen und Textlinks zeigen keinen Fokusrahmen mehr.
@@ -65,6 +67,10 @@ _Unreleased_
 
 #### Behoben
 
+- Silber lässt sich wieder fördern: In Icepike, Hilligen, Dragonrock und Crowbrigde fehlte der Werkstattplatz dafür vollständig.
+- Ein Duell kommt jetzt auch zustande, wenn der Gegner über die Schaltfläche „Liste“ gewählt wird. Bisher öffneten sich dort nur seine Details.
+- „Weiter“ steht bei der Wahl jetzt mittig, ebenso „Schließen“ und ähnliche Knöpfe in 19 weiteren Dialogen.
+- Im Dialog „Ein Bauwerk stiften“ überdeckt der Hinweistext nicht mehr die Stadtauswahl.
 - „Spiel fortsetzen“ verweist nach dem Löschen des zuletzt verwendeten Spielstands auf den neuesten verbleibenden; gibt es keinen mehr, ist die Schaltfläche deaktiviert. Ein fehlgeschlagenes Löschen wird gemeldet.
 - Die Spielstandlisten zeigen die Profile und die Bestenliste nicht mehr als Spielstände „profile“ und „highscores“ an. Dort ließen sie sich versehentlich löschen oder überschreiben.
 - Rechtsklick oder Esc schließt die Meldung über einen ungültigen Spielnamen, ohne zugleich die Abbruchfrage zu öffnen. Mehrfaches Klicken löst Erstellen, Laden und Löschen nicht mehrfach aus.
@@ -232,6 +238,8 @@ _Unreleased_
 - The annual settlement now lists the new **capacity upkeep**: the n-th production site in operation costs n times a thousandth of the base unit per year (Conspiratio.Lib). It sits alongside the upkeep for workshops owned — holding workshops without producing still costs only the latter, while producing at scale adds this on top. The dialog’s position grid gained a 15th row for it: the parchment and the button moved down by 45 px, because the button would otherwise sit directly on the last row (verified against a rendered screenshot).
 #### Changed
 
+- In court the trial now states the burden of proof the plaintiff has gathered through spies. It influences verdict and sentence but was not shown anywhere.
+- The help button in the main menu opens the new player handbook on conspiratio.net.
 - Local games support up to nine players, as in the WinForms client.
 - Messages and yes/no questions can be operated by keyboard: Tab switches the answer, Enter confirms. The declining answer is preselected; the selection only becomes visible once the keyboard is used.
 - Buttons, text fields, lists and text links no longer draw a focus frame.
@@ -275,6 +283,10 @@ _Unreleased_
 
 #### Fixed
 
+- Silver can be mined again: in Icepike, Hilligen, Dragonrock and Crowbrigde the workshop slot for it was missing entirely.
+- A duel now also takes place when the opponent is chosen through the "Liste" button. Previously only their details opened there.
+- "Weiter" is now centred during elections, as are "Schließen" and similar buttons in 19 other dialogs.
+- In the "Ein Bauwerk stiften" dialog the hint no longer covers the city selection.
 - After deleting the last used save, "Continue" points to the newest remaining one, or is disabled if none is left. A failed deletion is reported.
 - The save lists no longer show the profiles and the highscore list as saves named "profile" and "highscores". They could be deleted or overwritten there by accident.
 - Right-click or Esc closes the message about an invalid game name without also opening the cancellation prompt. Repeated clicks no longer trigger creating, loading or deleting more than once.

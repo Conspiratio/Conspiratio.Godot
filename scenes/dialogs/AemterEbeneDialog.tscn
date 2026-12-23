@@ -74,10 +74,11 @@ alignment = 1
 
 [node name="LinkButtonClose" parent="Zentrum" instance=ExtResource("3_aedlg")]
 layout_mode = 0
-offset_left = 440.0
+offset_left = 520.0
 offset_top = 690.0
-offset_right = 600.0
+offset_right = 520.0
 offset_bottom = 728.0
+grow_horizontal = 2
 text = "Schließen"
 
 [connection signal="pressed" from="Zentrum/LinkButtonClose" to="." method="_on_link_button_close_pressed"]

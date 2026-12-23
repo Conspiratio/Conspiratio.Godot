@@ -106,10 +106,11 @@ text = "Fest planen"
 
 [node name="LinkButtonClose" parent="Panel/NinePatchRect" instance=ExtResource("3_fgdlg")]
 layout_mode = 0
-offset_left = 270.0
+offset_left = 360.0
 offset_top = 500.0
-offset_right = 450.0
+offset_right = 360.0
 offset_bottom = 540.0
+grow_horizontal = 2
 theme = ExtResource("4_fgdlg")
 text = "Schließen"
 

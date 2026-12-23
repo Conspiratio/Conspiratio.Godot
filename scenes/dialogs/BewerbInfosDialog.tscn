@@ -76,10 +76,11 @@ autowrap_mode = 3
 
 [node name="LinkButtonClose" parent="Panel/NinePatchRect" instance=ExtResource("3_bidlg")]
 layout_mode = 0
-offset_left = 310.0
+offset_left = 400.0
 offset_top = 590.0
-offset_right = 490.0
+offset_right = 400.0
 offset_bottom = 630.0
+grow_horizontal = 2
 theme = ExtResource("4_bidlg")
 text = "Schließen"
 

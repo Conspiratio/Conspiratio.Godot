@@ -134,19 +134,21 @@ text = "Bestechen"
 
 [node name="ButtonAbbrechen" parent="Panel/NinePatchRect/BestechenBox" instance=ExtResource("3_bpdlg")]
 layout_mode = 0
-offset_left = 270.0
+offset_left = 360.0
 offset_top = 390.0
-offset_right = 450.0
+offset_right = 360.0
 offset_bottom = 425.0
+grow_horizontal = 2
 theme = ExtResource("4_bpdlg")
 text = "Zurück"
 
 [node name="LinkButtonClose" parent="Panel/NinePatchRect" instance=ExtResource("3_bpdlg")]
 layout_mode = 0
-offset_left = 280.0
+offset_left = 360.0
 offset_top = 470.0
-offset_right = 440.0
+offset_right = 360.0
 offset_bottom = 505.0
+grow_horizontal = 2
 theme = ExtResource("4_bpdlg")
 text = "Schließen"
 

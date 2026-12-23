@@ -60,10 +60,11 @@ horizontal_alignment = 1
 
 [node name="LinkButtonWare" parent="Panel/NinePatchRect" instance=ExtResource("3_fakdg")]
 layout_mode = 0
-offset_left = 380.0
+offset_left = 550.0
 offset_top = 70.0
-offset_right = 720.0
+offset_right = 550.0
 offset_bottom = 108.0
+grow_horizontal = 2
 theme = ExtResource("4_fakdg")
 text = "Ware"
 
