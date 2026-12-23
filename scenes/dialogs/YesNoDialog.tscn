@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://assets/scripts/YesNoDialog.cs" id="1_newbd"]
 [ext_resource type="Texture2D" uid="uid://cq1th2hp46uxa" path="res://assets/backgrounds/BackgroundDialog.png" id="1_qa6f0"]
 [ext_resource type="PackedScene" uid="uid://ks7nlqqiwarp" path="res://scenes/controls/LinkButtonWithSounds.tscn" id="3_a7ax2"]
-[ext_resource type="Theme" uid="uid://bkne0d4c2vxts" path="res://assets/standard_theme.tres" id="4_f4kh8"]
+[ext_resource type="Theme" uid="uid://bkne0d4c2vxts" path="res://assets/resources/standard_theme.tres" id="4_f4kh8"]
 
-[node name="YesNoDialog" type="Control"]
+[node name="YesNoDialog" type="Control" groups=["Dialogs"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -49,12 +49,11 @@ patch_margin_bottom = 15
 [node name="LabelQuestion" type="Label" parent="Panel/NinePatchRect"]
 layout_mode = 0
 offset_left = 42.0
-offset_top = 36.0
+offset_top = 30.0
 offset_right = 671.0
-offset_bottom = 190.0
-text = "Dies ist eine längere Frage um zu sehen, wie der Text vom Label abgeschnitten wird. Dies ist eine längere Frage um zu sehen, wie der Text vom Label abgeschnitten wird. Dies ist eine längere Frage um zu sehen, wie der Text vom Label abgeschnitten wird. Dies ist eine längere Frage um zu sehen, wie der Text vom Label abgeschnitten wird. Dies ist eine längere Frage um zu sehen, wie der Text vom Label abgeschnitten wird."
+offset_bottom = 250.0
+text = "Dies ist eine längere Frage um zu sehen, wie der Text vom Label umgebrochen wird."
 autowrap_mode = 2
-clip_text = true
 
 [node name="LinkButtonYes" parent="Panel/NinePatchRect" instance=ExtResource("3_a7ax2")]
 layout_mode = 0
