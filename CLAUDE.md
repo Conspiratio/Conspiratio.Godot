@@ -412,6 +412,11 @@ What it found, and what came of it: measured that way (14 export lines, five see
      of which the doubled city-tier offices contribute only ~2 %. The trader row is unaffected (it holds
      no office) and still reproduces 791 318 to the taler. **Re-measure the noble row before using it**;
      the ratio the balancing rests on has narrowed from 2.06x to about 1.2x.
+     Re-measured for Lib 4.13.0 over **100 seeds** (`--adel --wahlen`, same command): median 588 298
+     with 4.12.0 against **539 320** with 4.13.0 — within the noise (means 551 652 ± 25 072 and
+     523 387 ± 18 784). What did move is the office income at the end, 14 805 → 8 680 a year: AI voters
+     now really pick the candidate they value most, so high offices are harder to hold. Five seeds
+     are not enough here — the same two versions read 676 253 against 522 426 that way.
 
      Titles are the gate to offices (`GetMinTitelStadtEbene` 1, `GetMinTitelLandEbene` 3,
      `GetMinTitelReichsEbene` 5), and offices pay 1 400 (Ratsherr, doubled in Lib 4.12.0) to 50 000
