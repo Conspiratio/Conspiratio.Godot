@@ -1,23 +1,64 @@
 name: Release - Godot-Client
 
-# Stufe 1: roher Export fuer Linux und Windows, ausgeloest durch ein Versions-Tag.
-# Erzeugt (noch) kein GitHub Release, nur Workflow-Artefakte - das ist eine spaetere Stufe.
+# Baut die ausgelieferten Fassungen fuer Windows und Linux, spielt in beiden ein kurzes Spiel und legt
+# bei einem Versions-Tag einen Release-ENTWURF auf GitHub an. Veroeffentlicht wird er von Hand.
+#
+# Ein Release anlegen:
+#   1. config/version in project.godot und die Ueberschrift im CHANGELOG setzen
+#   2. docs/releases/<version>.md mit den Release-Notizen schreiben
+#   3. git tag v<version> && git push origin v<version>
+#   4. den Entwurf unter "Releases" pruefen und veroeffentlichen
+#
+# Aendert ein Pull Request diesen Ablauf oder die Export-Einstellungen, laeuft alles ausser dem
+# Entwurf mit - ein Fehler faellt so vor dem Tag auf. Von Hand geht das ueber workflow_dispatch.
 on:
   push:
     tags:
       - 'v*.*.*'
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'export_presets.cfg'
+      - 'docs/releases/**'
+  workflow_dispatch:
 
 env:
   # Muss zur Godot-Version des Projekts passen (project.godot / Godot.NET.Sdk im csproj).
   GODOT_VERSION: 4.7.1
 
+permissions:
+  contents: read
+
 jobs:
-  release:
+  bauen:
+    name: Bauen und Linux pruefen
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      # Das Tag muss zur Version im Spiel passen: Sie steht im Hauptmenue und in jeder Fehlermeldung.
+      - name: Version lesen und mit dem Tag vergleichen
+        id: version
+        run: |
+          VERSION="$(sed -n 's/^config\/version="\(.*\)"\r\{0,1\}$/\1/p' project.godot)"
+          if [ -z "$VERSION" ]; then
+            echo "::error::In project.godot wurde keine config/version gefunden."
+            exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::Das Tag $GITHUB_REF_NAME passt nicht zur Version $VERSION in project.godot."
+            exit 1
+          fi
+          if [ ! -f "docs/releases/$VERSION.md" ]; then
+            echo "::error::Es fehlen die Release-Notizen docs/releases/$VERSION.md."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -29,30 +70,33 @@ jobs:
           NAME="Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64"
           curl -sSfL -o godot.zip \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/${NAME}.zip"
-          unzip -q godot.zip
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
           # Wie in build.yml: die Binary wird gesucht statt aus dem Archivnamen zusammengesetzt.
-          GODOT_BIN="$(find . -maxdepth 3 -type f -name 'Godot_v*_mono_linux*' ! -name '*.zip' | head -1)"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 3 -type f -name 'Godot_v*_mono_linux*' | head -1)"
           if [ -z "$GODOT_BIN" ]; then
             echo "::error::Im Archiv wurde keine Godot-Binary gefunden. Inhalt:"
             unzip -l godot.zip
             exit 1
           fi
+          rm godot.zip
           chmod +x "$GODOT_BIN"
-          echo "GODOT=$(realpath "$GODOT_BIN")" >> "$GITHUB_ENV"
+          echo "GODOT=$GODOT_BIN" >> "$GITHUB_ENV"
           echo "Godot-Binary: $GODOT_BIN"
 
       # Export-Templates sind ein eigener Download, getrennt vom Editor. Godot erwartet sie an einem
       # festen, versions- und varianten-codierten Pfad - das ".mono"-Suffix ist Pflicht, weil wir die
       # .NET-Variante exportieren. Das Archiv enthaelt die Payloads fuer alle Zielplattformen, ein
       # Linux-Runner kann damit also sowohl Linux- als auch Windows-Builds erzeugen.
+      # Entpackt wird ausserhalb des Projekts, damit nichts davon in den Export geraet.
       - name: Export-Templates herunterladen
         run: |
           TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono"
           mkdir -p "$TEMPLATE_DIR"
-          curl -sSfL -o templates.tpz \
+          curl -sSfL -o "$RUNNER_TEMP/templates.tpz" \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
-          unzip -q templates.tpz -d templates_extracted
-          mv templates_extracted/templates/* "$TEMPLATE_DIR/"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/templates"
+          mv "$RUNNER_TEMP"/templates/templates/* "$TEMPLATE_DIR/"
+          rm "$RUNNER_TEMP/templates.tpz"
 
       # Legt .godot/ an und registriert die Szenen-UIDs, wie in build.yml.
       - name: Ressourcen importieren
@@ -66,24 +110,135 @@ jobs:
 
       - name: Export Linux
         run: |
-          mkdir -p bin/linux
-          $GODOT --headless --path . --export-release "Linux" bin/linux/Conspiratio.x86_64
+          mkdir -p "$RUNNER_TEMP/linux/Conspiratio"
+          $GODOT --headless --path . --export-release "Linux" "$RUNNER_TEMP/linux/Conspiratio/Conspiratio.x86_64"
 
       - name: Export Windows
         run: |
-          mkdir -p bin/windows
-          $GODOT --headless --path . --export-release "Windows Desktop" bin/windows/Conspiratio.exe
+          mkdir -p "$RUNNER_TEMP/windows/Conspiratio"
+          $GODOT --headless --path . --export-release "Windows Desktop" "$RUNNER_TEMP/windows/Conspiratio/Conspiratio.exe"
 
-      - name: Linux-Artefakt hochladen
+      # Der Export darf nur das Spiel enthalten. Einmal steckten 168 MB Screenshots darin, ohne dass es
+      # jemand bemerkte - an der Groesse waere es aufgefallen.
+      - name: Groesse pruefen
+        run: |
+          ls -la "$RUNNER_TEMP"/linux/Conspiratio "$RUNNER_TEMP"/windows/Conspiratio
+          for datei in "$RUNNER_TEMP/linux/Conspiratio/Conspiratio.x86_64" "$RUNNER_TEMP/windows/Conspiratio/Conspiratio.exe"; do
+            mb=$(( $(stat -c %s "$datei") / 1048576 ))
+            if [ "$mb" -lt 200 ] || [ "$mb" -gt 450 ]; then
+              echo "::error::$(basename "$datei") ist $mb MB gross, erwartet sind 200 bis 450 MB."
+              exit 1
+            fi
+          done
+
+      # Spielt in der fertigen Linux-Fassung, nicht im Projekt: So fallen Dateien auf, die der Export
+      # vergessen hat. Eine exportierte Fassung nimmt keinen Szenenpfad an, deshalb die override.cfg.
+      - name: Linux-Fassung spielen lassen
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          cp -r "$RUNNER_TEMP/linux/Conspiratio" "$RUNNER_TEMP/linux-probe"
+          cd "$RUNNER_TEMP/linux-probe"
+          chmod +x Conspiratio.x86_64
+          printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n' > override.cfg
+          ./Conspiratio.x86_64 --headless -- --jahre=5 --spieler=2 2>&1 | tee probe.log
+          if grep -qE "SCRIPT ERROR|Unhandled exception|Fehler beim" probe.log || ! grep -q "E2E-Durchlauf bestanden" probe.log; then
+            echo "::error::Die exportierte Linux-Fassung hat den Spieldurchlauf nicht bestanden."
+            exit 1
+          fi
+
+      # Der normale Start mit Fenster, wie ihn ein Spieler ausloest.
+      - name: Linux-Fassung normal starten
+        timeout-minutes: 5
+        run: |
+          set -o pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1 libglu1-mesa
+          cd "$RUNNER_TEMP/linux-probe"
+          rm override.cfg
+          xvfb-run -a --server-args="-screen 0 1600x900x24" ./Conspiratio.x86_64 \
+            --rendering-method gl_compatibility --rendering-driver opengl3 --quit-after 200 2>&1 | tee start.log
+          if grep -qE "SCRIPT ERROR|Unhandled exception|Failed to load" start.log; then
+            echo "::error::Die exportierte Linux-Fassung hat beim Start Fehler gemeldet."
+            exit 1
+          fi
+
+      # tar.gz fuer Linux, weil ein ZIP und die Workflow-Artefakte das Ausfuehrungsrecht verlieren.
+      - name: Verpacken
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/pakete"
+          for ziel in linux windows; do
+            cp LICENSE "$RUNNER_TEMP/$ziel/Conspiratio/LICENSE.txt"
+          done
+          chmod +x "$RUNNER_TEMP/linux/Conspiratio/Conspiratio.x86_64"
+          tar -C "$RUNNER_TEMP/linux" -czf "$RUNNER_TEMP/pakete/Conspiratio-$VERSION-Linux.tar.gz" Conspiratio
+          (cd "$RUNNER_TEMP/windows" && zip -qr "$RUNNER_TEMP/pakete/Conspiratio-$VERSION-Windows.zip" Conspiratio)
+          ls -la "$RUNNER_TEMP/pakete"
+
+      # Unkomprimiert, die Pakete sind es schon.
+      - name: Pakete hochladen
         uses: actions/upload-artifact@v4
         with:
-          name: conspiratio-linux
-          path: bin/linux/
+          name: pakete
+          path: ${{ runner.temp }}/pakete/
           if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
 
-      - name: Windows-Artefakt hochladen
-        uses: actions/upload-artifact@v4
+  windows:
+    name: Windows pruefen
+    needs: bauen
+    runs-on: windows-latest
+
+    steps:
+      - name: Pakete herunterladen
+        uses: actions/download-artifact@v4
         with:
-          name: conspiratio-windows
-          path: bin/windows/
-          if-no-files-found: error
+          name: pakete
+          path: pakete
+
+      - name: Windows-Fassung spielen lassen
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -o pipefail
+          unzip -q pakete/*-Windows.zip
+          cd Conspiratio
+          printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n' > override.cfg
+          ./Conspiratio.exe --headless -- --jahre=5 --spieler=2 2>&1 | tee probe.log
+          if grep -qE "SCRIPT ERROR|Unhandled exception|Fehler beim" probe.log || ! grep -q "E2E-Durchlauf bestanden" probe.log; then
+            echo "::error::Die exportierte Windows-Fassung hat den Spieldurchlauf nicht bestanden."
+            exit 1
+          fi
+
+  entwurf:
+    name: Release-Entwurf anlegen
+    needs: [bauen, windows]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Pakete herunterladen
+        uses: actions/download-artifact@v4
+        with:
+          name: pakete
+          path: pakete
+
+      # Entwurf: Sichtbar wird das Release erst, wenn jemand es auf GitHub veroeffentlicht.
+      # Versionen mit "beta", "alpha" oder "rc" werden als Vorabversion gekennzeichnet.
+      - name: Entwurf anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.bauen.outputs.version }}
+        run: |
+          VORAB=""
+          case "$VERSION" in *alpha*|*beta*|*rc*) VORAB="--prerelease" ;; esac
+          gh release create "v$VERSION" pakete/* --draft $VORAB --verify-tag \
+            --title "Conspiratio $VERSION" --notes-file "docs/releases/$VERSION.md"
