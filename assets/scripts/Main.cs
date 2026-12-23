@@ -112,4 +112,10 @@ public partial class Main : Control
 				GD.PushError($"Main: Kein Kindknoten \"{feld.FieldType.Name}\" gefunden – Feld bleibt null.");
 		}
 	}
+
+	public override void _ExitTree()
+	{
+		// Der native Mauszeiger darf beim Beenden keine Textur des RenderingServers mehr halten.
+		Input.SetCustomMouseCursor(null);
+	}
 }

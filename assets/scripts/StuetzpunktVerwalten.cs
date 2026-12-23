@@ -136,7 +136,6 @@ public partial class StuetzpunktVerwalten : Control
 			iconButton.AddThemeStyleboxOverride("normal", rahmen);
 			iconButton.AddThemeStyleboxOverride("hover", rahmen);
 			iconButton.AddThemeStyleboxOverride("pressed", rahmen);
-			iconButton.AddThemeStyleboxOverride("focus", rahmen);
 			iconButton.Pressed += () => OnEinheitPressed(index);
 
 			// Anzahl-Zahlenfeld darunter in Gold.

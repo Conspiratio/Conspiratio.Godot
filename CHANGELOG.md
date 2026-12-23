@@ -21,6 +21,9 @@ _Unreleased_
 - Die Jahresabrechnung weist den neuen **Kapazitätsunterhalt** aus: Die n-te betriebene Produktionsstätte kostet das n-Fache eines Tausendstels der Grundeinheit im Jahr (Conspiratio.Lib). Er tritt neben den Unterhalt der besessenen Werkstätten — wer hält und nicht produziert, zahlt weiterhin nur jenen; wer groß produziert, zahlt zusätzlich diesen. Das Positionsraster des Dialogs trägt dafür eine 15. Zeile: Pergament und Schaltfläche sind um 45 px nach unten gerückt, weil der Knopf sonst unmittelbar auf der letzten Zeile säße (im Bildnachweis geprüft).
 #### Geändert
 
+- Lokale Spiele lassen sich wie im WinForms-Client mit bis zu neun Spielern anlegen.
+- Meldungen und Ja/Nein-Fragen lassen sich mit der Tastatur bedienen: Tab wechselt die Antwort, Enter bestätigt. Vorausgewählt ist die ablehnende Antwort; die Auswahl wird erst sichtbar, wenn die Tastatur benutzt wird.
+- Schaltflächen, Eingabefelder, Listen und Textlinks zeigen keinen Fokusrahmen mehr.
 - KI-Wähler stimmen für den Bewerber, den sie insgesamt am meisten schätzen (Beziehung, Ansehen, Religion), unabhängig von der Reihenfolge der Bewerbungen (Lib 4.13.0). Hohe Ämter sind dadurch schwerer zu halten.
 - KI-Figuren sind in einem neuen Spiel katholisch oder evangelisch; bisher waren durch einen Fehler alle katholisch (Lib 4.13.0). Bestehende Spielstände bleiben unverändert.
 - Spielstände des WinForms-Clients (*.dat) erscheinen nicht mehr in den Spielstandlisten (Lib 4.14.0). Öffnen ließen sie sich hier nie.
@@ -62,6 +65,12 @@ _Unreleased_
 
 #### Behoben
 
+- „Spiel fortsetzen“ verweist nach dem Löschen des zuletzt verwendeten Spielstands auf den neuesten verbleibenden; gibt es keinen mehr, ist die Schaltfläche deaktiviert. Ein fehlgeschlagenes Löschen wird gemeldet.
+- Die Spielstandlisten zeigen die Profile und die Bestenliste nicht mehr als Spielstände „profile“ und „highscores“ an. Dort ließen sie sich versehentlich löschen oder überschreiben.
+- Rechtsklick oder Esc schließt die Meldung über einen ungültigen Spielnamen, ohne zugleich die Abbruchfrage zu öffnen. Mehrfaches Klicken löst Erstellen, Laden und Löschen nicht mehrfach aus.
+- Ein weiteres neues Spiel beginnt wieder mit leerem Namen und den Standardoptionen statt mit den Eingaben des vorigen Versuchs.
+- Bei der Wahl der Heimatstadt sucht die Weltkarte nicht mehr nach dem noch nicht gewählten Banner (Fehlermeldung zu `ban0.png`).
+- Beim Beenden wird der eigene Mauszeiger freigegeben, bevor der Vulkan-Renderer herunterfährt; die Texturwarnungen dazu entfallen.
 - Vergifteter Wein gegen einen Mitspieler bricht den Zug nicht mehr ab; er kostet das Ziel Gesundheit (Lib 4.13.0).
 - Sabotageaufträge enden nach fünf Jahren, auch wenn einzelne Versuche scheitern. Bisher zählten nur erfolgreiche Jahre, und die Gebühr lief weiter (Lib 4.13.0).
 - Stirbt der Ehepartner, endet die Ehe auch dann, wenn er nicht als Erbe eingesetzt war. Bisher blieb der Spieler verheiratet und konnte nicht mehr auf Brautschau gehen (Lib 4.13.0).
@@ -223,6 +232,9 @@ _Unreleased_
 - The annual settlement now lists the new **capacity upkeep**: the n-th production site in operation costs n times a thousandth of the base unit per year (Conspiratio.Lib). It sits alongside the upkeep for workshops owned — holding workshops without producing still costs only the latter, while producing at scale adds this on top. The dialog’s position grid gained a 15th row for it: the parchment and the button moved down by 45 px, because the button would otherwise sit directly on the last row (verified against a rendered screenshot).
 #### Changed
 
+- Local games support up to nine players, as in the WinForms client.
+- Messages and yes/no questions can be operated by keyboard: Tab switches the answer, Enter confirms. The declining answer is preselected; the selection only becomes visible once the keyboard is used.
+- Buttons, text fields, lists and text links no longer draw a focus frame.
 - AI voters choose the candidate they value most overall (relationship, reputation, religion), regardless of the order of applications (Lib 4.13.0). High offices are harder to hold as a result.
 - AI characters are Catholic or Protestant in a new game; a bug had made all of them Catholic (Lib 4.13.0). Existing saves are unchanged.
 - Saves of the WinForms client (*.dat) no longer appear in the save lists (Lib 4.14.0). They could never be opened here.
@@ -263,6 +275,12 @@ _Unreleased_
 
 #### Fixed
 
+- After deleting the last used save, "Continue" points to the newest remaining one, or is disabled if none is left. A failed deletion is reported.
+- The save lists no longer show the profiles and the highscore list as saves named "profile" and "highscores". They could be deleted or overwritten there by accident.
+- Right-click or Esc closes the message about an invalid game name without also opening the cancellation prompt. Repeated clicks no longer trigger creating, loading or deleting more than once.
+- Another new game starts with an empty name and the default options again instead of the previous attempt's input.
+- When choosing the home city, the world map no longer looks for the banner that has not been picked yet (error message about `ban0.png`).
+- On exit the custom mouse cursor is released before the Vulkan renderer shuts down, which removes the related texture warnings.
 - Poisoned wine against a fellow player no longer aborts the turn; it costs the target health (Lib 4.13.0).
 - Sabotage orders end after five years even if individual attempts fail. Previously only successful years counted, and the fee kept running (Lib 4.13.0).
 - When a spouse dies, the marriage ends even if they were not the designated heir. Previously the player stayed married and could no longer go courting (Lib 4.13.0).

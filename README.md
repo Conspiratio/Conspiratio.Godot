@@ -29,6 +29,8 @@ dotnet build
 
 Gespielt bzw. bearbeitet wird über den Godot-Editor. Das Hauptszene ist `res://scenes/Title.tscn` (Intro) → Rechtsklick/Esc → `res://scenes/Main.tscn`.
 
+Vor dem Ersetzen von `bin\Conspiratio.exe` das laufende Windows-Spiel schließen oder in einen separaten Ordner exportieren. Godot liest Musik und Sprachausgaben während des Spiels aus der EXE nach. Wird sie im laufenden Betrieb ersetzt, können trotz intakter Dateien Importfehler auftreten.
+
 Ein schneller Rauchtest ohne Editor (lädt die Hauptszene headless und führt die `_Ready()`-Verdrahtung aller Dialoge aus – saubere Ausgabe bedeutet Erfolg):
 
 ```powershell
@@ -36,7 +38,11 @@ Ein schneller Rauchtest ohne Editor (lädt die Hauptszene headless und führt di
 & $godot --headless --path . --quit "res://scenes/Main.tscn"   # Szene instanziieren, _Ready() laufen lassen, beenden
 ```
 
-Automatisierte Tests gibt es in diesem Repository nicht.
+Nach dem Import prüft `& $godot --headless --path . --script tests/local_game_startup.gd` den lokalen Spielstart. Der Test klickt durch die Menüs, legt neun Hot-Seat-Spieler an und prüft die Übergabe an den ersten Spieler im Kontor.
+
+`& $godot --headless --path . --script tests/main_menu.gd` prüft die Anordnung der Optionen, das Speichern der KI-Aggressivität, die Bedienbarkeit der Dialoge über den Spielstandmenüs und das Löschen von Spielständen.
+
+Beide Tests verwenden eigene, temporäre Ordner für Einstellungen und Spielstände und laufen auch in der CI.
 
 ### Abhängigkeit Conspiratio.Lib
 

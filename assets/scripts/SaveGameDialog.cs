@@ -75,6 +75,9 @@ public partial class SaveGameDialog : Control
 
 		foreach (var spielstand in _speicherManager.GetSpielstaende())
 		{
+			if (!ClientSettings.IstSpielstandName(spielstand.Name))
+				continue;
+
 			_spielstandNamen.Add(spielstand.Name);
 			_itemListSpielstaende.AddItem(spielstand.Name + "   (" + spielstand.GeaendertAm.ToString("dd.MM.yyyy HH:mm") + ")");
 		}
@@ -98,6 +101,15 @@ public partial class SaveGameDialog : Control
 			return;
 
 		SetProcessInput(false);
+
+		if (!ClientSettings.IstSpielstandName(name))
+		{
+			await SW.UI.ShowText.ShowDialog("Dieser Name ist dem Spiel vorbehalten.\nBitte wählt einen anderen.");
+
+			if (Visible)
+				SetProcessInput(true);
+			return;
+		}
 
 		// Vorhandenen Spielstand nur nach Rückfrage überschreiben.
 		if (_spielstandNamen.Contains(name) &&
