@@ -11,7 +11,7 @@ namespace Conspiratio.Godot.assets.scripts;
 public partial class CreditsDialog : Control
 {
 	private const string CreditsText =
-		"Programm:\nDerEinzehnte, SirToby\n\n\n" +
+		"Programm:\nDerEinzehnte, SirToby, Bernd Verst\n\n\n" +
 		"Grafiken:\nBeetle\n\n\n" +
 		"Wiki:\nPommBaer\n\n\n" +
 		"Musik:\nJason Shaw (Audionautix.com),\nStrobotone,\nMichael Ziege\n\n\n" +
