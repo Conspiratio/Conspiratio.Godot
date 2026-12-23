@@ -9,14 +9,19 @@ namespace Conspiratio.Godot.assets.scripts;
 
 /// <summary>
 /// Die Kontrahenten-Liste (Migration von KontrahentenForm): ein paginierter Ziel-Picker für die
-/// Personen-Ziel-Privilegien der Weltkarte (Modus 8 = Prozess initiieren, Modus 13 = Hand des Henkers).
+/// Personen-Ziel-Privilegien der Weltkarte (etwa Modus 8 = Prozess initiieren, 13 = Hand des Henkers,
+/// 14 = Duell).
 /// Menschliche Mitspieler stehen zuerst (dunkelrot), danach die KI. Die Logik liegt im
 /// KontrahentenManager der Lib.
 /// </summary>
 public partial class KontrahentenDialog : DialogBase
 {
-	/// <summary>Reine Übersicht aus der Schreibstube: ein Klick öffnet die Kontrahenten-Details (wie WinForms-Modus 14).</summary>
-	public const int ModusUebersicht = 14;
+	/// <summary>
+	/// Reine Übersicht aus der Schreibstube: ein Klick öffnet die Kontrahenten-Details. Bewusst negativ und
+	/// damit außerhalb der Weltkarte-Modi – der WinForms-Client nutzte dafür die 14, die hier das Duell
+	/// belegt. Mit derselben Zahl zeigte die Liste statt des Duells immer nur die Details.
+	/// </summary>
+	public const int ModusUebersicht = -1;
 
 	private const int EintraegeProSeite = 10;
 

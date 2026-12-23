@@ -92,6 +92,14 @@ public partial class GerichtDialog : Control
 		await ZeigeKategorie(info.StrafVorwuerfe);
 		await ZeigeKategorie(info.KirchVorwuerfe);
 
+		// Was der Kläger über seine Spione gesammelt hat, bestimmt Schuldspruch und Strafmaß mit. Die Zahl ist
+		// dieselbe, die das Detailfenster der Kontrahenten nennt.
+		if (manager.GetBeweise() > 0)
+		{
+			SetzeHaupt(info.KlaegerName + " legt dem Gericht\ngesammelte Beweise vor.\n\nBeweislast (aufgedeckte Delikte): " + manager.GetBeweise());
+			await WarteAufWeiter();
+		}
+
 		// Verteidigung/Aussage des Angeklagten: Ist der aktive Spieler selbst angeklagt, wählt er eine
 		// Aussage (Issue #18), die Verurteilung und Strafmaß beeinflusst. Sonst die feste KI-Verteidigung.
 		if (manager.IstAngeklagterAktiverSpieler())

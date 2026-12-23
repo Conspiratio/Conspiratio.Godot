@@ -17,7 +17,11 @@ namespace Conspiratio.Godot.assets.scripts;
 public partial class Stadt : Control
 {
 	private const int AnzahlWerkstaetten = 6;
-	private const int MaxRohstoffIcons = 20;
+	/// <summary>
+	/// Höchste Rohstoff-ID mit Symbol (21 = Silber). Waren darüber blendet <see cref="RefreshWerkstatt"/> aus;
+	/// mit 20 fehlte dadurch die Silberwerkstatt in allen vier Städten, die sie anbieten.
+	/// </summary>
+	private const int MaxRohstoffIcons = 21;
 	private const float BestandLabelOriginalBreite = 86;  // Breite des WinForms-Labels, auf die sich die Ziffern-Klickzonen beziehen
 
 	// Rohstoffbereich (Preis/Bestand) liegt auf der Steinwand: Gold mit dunklem Rand für Lesbarkeit.

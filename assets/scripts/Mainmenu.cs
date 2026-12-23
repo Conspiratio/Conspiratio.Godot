@@ -93,7 +93,7 @@ public partial class Mainmenu : Control
 			    "Auf jeden Fall", "Lieber nicht") != DialogResultGame.Yes)
 			return;
 
-		Process.Start( new ProcessStartInfo { FileName = "https://github.com/Conspiratio/Conspiratio.Wiki/wiki", UseShellExecute = true } );
+		Process.Start( new ProcessStartInfo { FileName = "https://conspiratio.net/Conspiratio.Wiki/", UseShellExecute = true } );
 	}
 	
 	private void _on_button_profile_pressed()

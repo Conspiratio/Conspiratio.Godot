@@ -680,7 +680,7 @@ public partial class Kontor : Control
 		// Prüfen, ob dem Spieler dieses Jahr ein höherer Titel zusteht (die Verleihung folgt nach der Hochzeit)
 		SW.Dynamisch.VersuchTitelVerleihen(SW.Dynamisch.GetAktiverSpieler());
 
-		// Familienereignisse zu Zugbeginn (Geburt, Hochzeit, Titelverleihung, Kindestod, Brautwerbung)
+		// Familienereignisse am Zugende (Geburt, Hochzeit, Titelverleihung, Kindestod, Brautwerbung)
 		await ZeigeFamilienereignisse();
 
 		// Fällt in diesem Jahr ein geplantes Fest an, wird es gefeiert
@@ -1020,7 +1020,7 @@ public partial class Kontor : Control
 	}
 
 	/// <summary>
-	/// Zeigt zu Zugbeginn die Familienereignisse in der Reihenfolge des Originals: Geburt eines Kindes,
+	/// Zeigt am Zugende die Familienereignisse in der Reihenfolge des Originals: Geburt eines Kindes,
 	/// Hochzeit (wenn der umworbene Partner voll verliebt ist), Kindestode und die jährliche Brautwerbung.
 	/// </summary>
 	private async Task ZeigeFamilienereignisse()

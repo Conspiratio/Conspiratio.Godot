@@ -462,8 +462,13 @@ public partial class E2eTreiber
 			if (!await WarteAufSichtbar(nameof(StuetzpunktVerwalten)))
 				MeldeZustandsfehler("Verwaltung", "Die Verwaltung des eigenen Stützpunkts " + stuetzpunktId
 									   + " ging nicht auf. " + Zustandsbericht());
-			else if (_ausfuehrlich)
-				GD.Print("  Zustand: Stützpunkt " + stuetzpunktId + " wird verwaltet");
+			else
+			{
+				await Schiesse(nameof(StuetzpunktVerwalten));
+
+				if (_ausfuehrlich)
+					GD.Print("  Zustand: Stützpunkt " + stuetzpunktId + " wird verwaltet");
+			}
 		}
 
 		// Auch auf den Fehlerpfaden: Der Rechtsklick-Rückweg ist zugleich die Erholung, wenn die Karte
