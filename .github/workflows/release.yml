@@ -118,8 +118,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/windows/Conspiratio"
           $GODOT --headless --path . --export-release "Windows Desktop" "$RUNNER_TEMP/windows/Conspiratio/Conspiratio.exe"
 
-      # Als ZIP, ein DMG liesse sich nur auf einem Mac bauen. Signiert wird ad hoc: Ohne jede Signatur
-      # startet auf Apple Silicon nichts, fuer eine echte braeuchte es ein kostenpflichtiges Apple-Konto.
+      # Nur die Rohfassung: Signiert und verpackt wird sie im Job "macos" auf einem Mac.
       - name: Export macOS
         run: $GODOT --headless --path . --export-release "macOS" "$RUNNER_TEMP/macos.zip"
 
@@ -186,8 +185,9 @@ jobs:
           tar -C "$RUNNER_TEMP/linux" -czf "$RUNNER_TEMP/pakete/Conspiratio-$VERSION-Linux.tar.gz" Conspiratio
           (cd "$RUNNER_TEMP/windows" && zip -qr "$RUNNER_TEMP/pakete/Conspiratio-$VERSION-Windows.zip" Conspiratio)
           # zip unter Linux behaelt das Ausfuehrungsrecht, -y ausserdem Verknuepfungen.
-          (cd "$RUNNER_TEMP/macos" && zip -qry "$RUNNER_TEMP/pakete/Conspiratio-$VERSION-macOS.zip" Conspiratio)
-          ls -la "$RUNNER_TEMP/pakete"
+          mkdir -p "$RUNNER_TEMP/macos-roh"
+          (cd "$RUNNER_TEMP/macos" && zip -qry "$RUNNER_TEMP/macos-roh/Conspiratio-$VERSION-macOS.zip" Conspiratio)
+          ls -la "$RUNNER_TEMP/pakete" "$RUNNER_TEMP/macos-roh"
 
       # Unkomprimiert, die Pakete sind es schon.
       - name: Pakete hochladen
@@ -198,6 +198,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+
+      - name: macOS-Rohfassung hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-roh
+          path: ${{ runner.temp }}/macos-roh/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
 
   windows:
     name: Windows pruefen
@@ -229,18 +238,65 @@ jobs:
             exit 1
           fi
 
-  # Nicht pruefbar ist hier die Startsperre von macOS: Sie greift nur bei Dateien, die ein Browser
-  # heruntergeladen hat.
+  # Die Signatur, die Godot unter Linux erzeugt, lehnt macOS 26 ab ("failed parsing DER entitlements"):
+  # Das System beendet die App beim Start kommentarlos, obwohl codesign --verify sie fuer gueltig haelt.
+  # Deshalb signiert hier Apples eigenes Werkzeug neu. Das bleibt eine Ad-hoc-Signatur ohne Apple-Konto -
+  # ganz ohne Signatur startet auf Apple Silicon nichts.
+  # Auf Intel, weil diese Runner meist sofort frei sind; signiert werden beide Architekturen.
   macos:
-    name: macOS pruefen
+    name: macOS signieren
     needs: bauen
-    runs-on: macos-latest
+    runs-on: macos-15-intel
 
     steps:
-      - name: Pakete herunterladen
+      - name: Rohfassung herunterladen
         uses: actions/download-artifact@v4
         with:
-          name: pakete
+          name: macos-roh
+          path: roh
+
+      - name: Signieren und verpacken
+        run: |
+          paket="$(basename roh/*-macOS.zip)"
+          mkdir bau pakete
+          ditto -x -k "roh/$paket" bau
+          codesign --force --deep --sign - bau/Conspiratio/Conspiratio.app
+          (cd bau && ditto -c -k --keepParent Conspiratio "../pakete/$paket")
+          ls -la pakete
+
+      - name: Paket hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: pakete-macos
+          path: pakete/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  # Prueft das fertige Paket, so wie es ein Spieler bekommt, auf beiden Architekturen.
+  # Nicht pruefbar ist die Startsperre von macOS: Sie greift nur nach einem Download im Browser.
+  # Auf Apple Silicon wartet GitHub manchmal lange auf einen freien Mac und bricht nach 15 Minuten ab.
+  # Dann genuegt "Re-run failed jobs".
+  macos-pruefen:
+    name: macOS pruefen
+    needs: macos
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mac: macos-15          # Apple Silicon
+            grafik: ''
+          # Der virtuelle Grafiktreiber der Intel-Runner beherrscht Vulkan ueber Metal nicht, das Spiel
+          # braeche dort beim Start ab.
+          - mac: macos-15-intel
+            grafik: --rendering-method gl_compatibility
+    runs-on: ${{ matrix.mac }}
+
+    steps:
+      - name: Paket herunterladen
+        uses: actions/download-artifact@v4
+        with:
+          name: pakete-macos
           path: pakete
 
       - name: Entpacken und Signatur pruefen
@@ -248,34 +304,36 @@ jobs:
           ditto -x -k pakete/*-macOS.zip .
           codesign --verify --deep --strict --verbose=2 Conspiratio/Conspiratio.app
 
-      # Die override.cfg liegt neben der Programmdatei im Bundle. Das bricht die Signatur, deshalb laeuft
-      # die Probe in einer Kopie.
+      # Die unveraenderte App mit Fenster.
+      - name: macOS-Fassung normal starten
+        timeout-minutes: 5
+        run: |
+          set -o pipefail
+          ./Conspiratio/Conspiratio.app/Contents/MacOS/Conspiratio.Godot \
+            ${{ matrix.grafik }} --quit-after 200 2>&1 | tee start.log
+          if grep -qE "SCRIPT ERROR|Unhandled exception|Failed to load" start.log; then
+            echo "::error::Die exportierte macOS-Fassung hat beim Start Fehler gemeldet."
+            exit 1
+          fi
+
+      # Die override.cfg muss neben der Programmdatei im Bundle liegen. Das bricht die Signatur, deshalb
+      # laeuft die Probe in einer neu signierten Kopie.
       - name: macOS-Fassung spielen lassen
         timeout-minutes: 15
         run: |
           set -o pipefail
           cp -R Conspiratio/Conspiratio.app Probe.app
           printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n' > Probe.app/Contents/MacOS/override.cfg
+          codesign --force --deep --sign - Probe.app
           ./Probe.app/Contents/MacOS/Conspiratio.Godot --headless -- --jahre=5 --spieler=2 2>&1 | tee probe.log
           if grep -qE "SCRIPT ERROR|Unhandled exception|Fehler beim" probe.log || ! grep -q "E2E-Durchlauf bestanden" probe.log; then
             echo "::error::Die exportierte macOS-Fassung hat den Spieldurchlauf nicht bestanden."
             exit 1
           fi
 
-      # Die unveraenderte App mit Fenster, wie ein Spieler sie startet.
-      - name: macOS-Fassung normal starten
-        timeout-minutes: 5
-        run: |
-          set -o pipefail
-          ./Conspiratio/Conspiratio.app/Contents/MacOS/Conspiratio.Godot --quit-after 200 2>&1 | tee start.log
-          if grep -qE "SCRIPT ERROR|Unhandled exception|Failed to load" start.log; then
-            echo "::error::Die exportierte macOS-Fassung hat beim Start Fehler gemeldet."
-            exit 1
-          fi
-
   entwurf:
     name: Release-Entwurf anlegen
-    needs: [bauen, windows, macos]
+    needs: [bauen, windows, macos, macos-pruefen]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
@@ -288,8 +346,9 @@ jobs:
       - name: Pakete herunterladen
         uses: actions/download-artifact@v4
         with:
-          name: pakete
+          pattern: pakete*
           path: pakete
+          merge-multiple: true
 
       # Entwurf: Sichtbar wird das Release erst, wenn jemand es auf GitHub veroeffentlicht.
       # Versionen mit "beta", "alpha" oder "rc" werden als Vorabversion gekennzeichnet.
