@@ -1,6 +1,6 @@
 name: Release - Godot-Client
 
-# Baut die ausgelieferten Fassungen fuer Windows und Linux, spielt in beiden ein kurzes Spiel und legt
+# Baut die ausgelieferten Fassungen fuer Windows, Linux und macOS, spielt in allen ein kurzes Spiel und legt
 # bei einem Versions-Tag einen Release-ENTWURF auf GitHub an. Veroeffentlicht wird er von Hand.
 #
 # Ein Release anlegen:
@@ -86,7 +86,7 @@ jobs:
       # Export-Templates sind ein eigener Download, getrennt vom Editor. Godot erwartet sie an einem
       # festen, versions- und varianten-codierten Pfad - das ".mono"-Suffix ist Pflicht, weil wir die
       # .NET-Variante exportieren. Das Archiv enthaelt die Payloads fuer alle Zielplattformen, ein
-      # Linux-Runner kann damit also sowohl Linux- als auch Windows-Builds erzeugen.
+      # Linux-Runner kann damit also auch die Windows- und die macOS-Fassung erzeugen.
       # Entpackt wird ausserhalb des Projekts, damit nichts davon in den Export geraet.
       - name: Export-Templates herunterladen
         run: |
@@ -118,12 +118,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/windows/Conspiratio"
           $GODOT --headless --path . --export-release "Windows Desktop" "$RUNNER_TEMP/windows/Conspiratio/Conspiratio.exe"
 
+      # Nur die Rohfassung: Signiert und verpackt wird sie im Job "macos" auf einem Mac.
+      - name: Export macOS
+        run: $GODOT --headless --path . --export-release "macOS" "$RUNNER_TEMP/macos.zip"
+
       # Der Export darf nur das Spiel enthalten. Einmal steckten 168 MB Screenshots darin, ohne dass es
       # jemand bemerkte - an der Groesse waere es aufgefallen.
       - name: Groesse pruefen
         run: |
-          ls -la "$RUNNER_TEMP"/linux/Conspiratio "$RUNNER_TEMP"/windows/Conspiratio
-          for datei in "$RUNNER_TEMP/linux/Conspiratio/Conspiratio.x86_64" "$RUNNER_TEMP/windows/Conspiratio/Conspiratio.exe"; do
+          ls -la "$RUNNER_TEMP"/linux/Conspiratio "$RUNNER_TEMP"/windows/Conspiratio "$RUNNER_TEMP/macos.zip"
+          for datei in "$RUNNER_TEMP/linux/Conspiratio/Conspiratio.x86_64" "$RUNNER_TEMP/windows/Conspiratio/Conspiratio.exe" "$RUNNER_TEMP/macos.zip"; do
             mb=$(( $(stat -c %s "$datei") / 1048576 ))
             if [ "$mb" -lt 200 ] || [ "$mb" -gt 450 ]; then
               echo "::error::$(basename "$datei") ist $mb MB gross, erwartet sind 200 bis 450 MB."
@@ -169,13 +173,21 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p "$RUNNER_TEMP/pakete"
-          for ziel in linux windows; do
+          # Godot benennt die App nach config/name ("Conspiratio.Godot"). Der Projektname bestimmt auch den
+          # Ordner fuer die Einstellungen und bleibt deshalb; umbenannt wird nur das Bundle.
+          mkdir -p "$RUNNER_TEMP/macos/Conspiratio"
+          unzip -q "$RUNNER_TEMP/macos.zip" -d "$RUNNER_TEMP/macos"
+          mv "$RUNNER_TEMP/macos/Conspiratio.Godot.app" "$RUNNER_TEMP/macos/Conspiratio/Conspiratio.app"
+          for ziel in linux windows macos; do
             cp LICENSE "$RUNNER_TEMP/$ziel/Conspiratio/LICENSE.txt"
           done
           chmod +x "$RUNNER_TEMP/linux/Conspiratio/Conspiratio.x86_64"
           tar -C "$RUNNER_TEMP/linux" -czf "$RUNNER_TEMP/pakete/Conspiratio-$VERSION-Linux.tar.gz" Conspiratio
           (cd "$RUNNER_TEMP/windows" && zip -qr "$RUNNER_TEMP/pakete/Conspiratio-$VERSION-Windows.zip" Conspiratio)
-          ls -la "$RUNNER_TEMP/pakete"
+          # zip unter Linux behaelt das Ausfuehrungsrecht, -y ausserdem Verknuepfungen.
+          mkdir -p "$RUNNER_TEMP/macos-roh"
+          (cd "$RUNNER_TEMP/macos" && zip -qry "$RUNNER_TEMP/macos-roh/Conspiratio-$VERSION-macOS.zip" Conspiratio)
+          ls -la "$RUNNER_TEMP/pakete" "$RUNNER_TEMP/macos-roh"
 
       # Unkomprimiert, die Pakete sind es schon.
       - name: Pakete hochladen
@@ -186,6 +198,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+
+      - name: macOS-Rohfassung hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-roh
+          path: ${{ runner.temp }}/macos-roh/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
 
   windows:
     name: Windows pruefen
@@ -217,9 +238,102 @@ jobs:
             exit 1
           fi
 
+  # Die Signatur, die Godot unter Linux erzeugt, lehnt macOS 26 ab ("failed parsing DER entitlements"):
+  # Das System beendet die App beim Start kommentarlos, obwohl codesign --verify sie fuer gueltig haelt.
+  # Deshalb signiert hier Apples eigenes Werkzeug neu. Das bleibt eine Ad-hoc-Signatur ohne Apple-Konto -
+  # ganz ohne Signatur startet auf Apple Silicon nichts.
+  # Auf Intel, weil diese Runner meist sofort frei sind; signiert werden beide Architekturen.
+  macos:
+    name: macOS signieren
+    needs: bauen
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Rohfassung herunterladen
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-roh
+          path: roh
+
+      - name: Signieren und verpacken
+        run: |
+          paket="$(basename roh/*-macOS.zip)"
+          mkdir bau pakete
+          ditto -x -k "roh/$paket" bau
+          codesign --force --deep --sign - bau/Conspiratio/Conspiratio.app
+          (cd bau && ditto -c -k --keepParent Conspiratio "../pakete/$paket")
+          ls -la pakete
+
+      - name: Paket hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: pakete-macos
+          path: pakete/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  # Prueft das fertige Paket, so wie es ein Spieler bekommt, auf beiden Architekturen.
+  # Nicht pruefbar ist die Startsperre von macOS: Sie greift nur nach einem Download im Browser.
+  # Auf Apple Silicon wartet GitHub manchmal lange auf einen freien Mac und bricht nach 15 Minuten ab.
+  # Dann genuegt "Re-run failed jobs".
+  macos-pruefen:
+    name: macOS pruefen
+    needs: macos
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mac: macos-15          # Apple Silicon
+            grafik: ''
+          # Der virtuelle Grafiktreiber der Intel-Runner beherrscht Vulkan ueber Metal nicht, das Spiel
+          # braeche dort beim Start ab.
+          - mac: macos-15-intel
+            grafik: --rendering-method gl_compatibility
+    runs-on: ${{ matrix.mac }}
+
+    steps:
+      - name: Paket herunterladen
+        uses: actions/download-artifact@v4
+        with:
+          name: pakete-macos
+          path: pakete
+
+      - name: Entpacken und Signatur pruefen
+        run: |
+          ditto -x -k pakete/*-macOS.zip .
+          codesign --verify --deep --strict --verbose=2 Conspiratio/Conspiratio.app
+
+      # Die unveraenderte App mit Fenster.
+      - name: macOS-Fassung normal starten
+        timeout-minutes: 5
+        run: |
+          set -o pipefail
+          ./Conspiratio/Conspiratio.app/Contents/MacOS/Conspiratio.Godot \
+            ${{ matrix.grafik }} --quit-after 200 2>&1 | tee start.log
+          if grep -qE "SCRIPT ERROR|Unhandled exception|Failed to load" start.log; then
+            echo "::error::Die exportierte macOS-Fassung hat beim Start Fehler gemeldet."
+            exit 1
+          fi
+
+      # Die override.cfg muss neben der Programmdatei im Bundle liegen. Das bricht die Signatur, deshalb
+      # laeuft die Probe in einer neu signierten Kopie.
+      - name: macOS-Fassung spielen lassen
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          cp -R Conspiratio/Conspiratio.app Probe.app
+          printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n' > Probe.app/Contents/MacOS/override.cfg
+          codesign --force --deep --sign - Probe.app
+          ./Probe.app/Contents/MacOS/Conspiratio.Godot --headless -- --jahre=5 --spieler=2 2>&1 | tee probe.log
+          if grep -qE "SCRIPT ERROR|Unhandled exception|Fehler beim" probe.log || ! grep -q "E2E-Durchlauf bestanden" probe.log; then
+            echo "::error::Die exportierte macOS-Fassung hat den Spieldurchlauf nicht bestanden."
+            exit 1
+          fi
+
   entwurf:
     name: Release-Entwurf anlegen
-    needs: [bauen, windows]
+    needs: [bauen, windows, macos, macos-pruefen]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
@@ -232,8 +346,9 @@ jobs:
       - name: Pakete herunterladen
         uses: actions/download-artifact@v4
         with:
-          name: pakete
+          pattern: pakete*
           path: pakete
+          merge-multiple: true
 
       # Entwurf: Sichtbar wird das Release erst, wenn jemand es auf GitHub veroeffentlicht.
       # Versionen mit "beta", "alpha" oder "rc" werden als Vorabversion gekennzeichnet.
