@@ -1,6 +1,6 @@
 name: Release - Godot-Client
 
-# Baut die ausgelieferten Fassungen fuer Windows und Linux, spielt in beiden ein kurzes Spiel und legt
+# Baut die ausgelieferten Fassungen fuer Windows, Linux und macOS, spielt in allen ein kurzes Spiel und legt
 # bei einem Versions-Tag einen Release-ENTWURF auf GitHub an. Veroeffentlicht wird er von Hand.
 #
 # Ein Release anlegen:
@@ -86,7 +86,7 @@ jobs:
       # Export-Templates sind ein eigener Download, getrennt vom Editor. Godot erwartet sie an einem
       # festen, versions- und varianten-codierten Pfad - das ".mono"-Suffix ist Pflicht, weil wir die
       # .NET-Variante exportieren. Das Archiv enthaelt die Payloads fuer alle Zielplattformen, ein
-      # Linux-Runner kann damit also sowohl Linux- als auch Windows-Builds erzeugen.
+      # Linux-Runner kann damit also auch die Windows- und die macOS-Fassung erzeugen.
       # Entpackt wird ausserhalb des Projekts, damit nichts davon in den Export geraet.
       - name: Export-Templates herunterladen
         run: |
@@ -118,12 +118,17 @@ jobs:
           mkdir -p "$RUNNER_TEMP/windows/Conspiratio"
           $GODOT --headless --path . --export-release "Windows Desktop" "$RUNNER_TEMP/windows/Conspiratio/Conspiratio.exe"
 
+      # Als ZIP, ein DMG liesse sich nur auf einem Mac bauen. Signiert wird ad hoc: Ohne jede Signatur
+      # startet auf Apple Silicon nichts, fuer eine echte braeuchte es ein kostenpflichtiges Apple-Konto.
+      - name: Export macOS
+        run: $GODOT --headless --path . --export-release "macOS" "$RUNNER_TEMP/macos.zip"
+
       # Der Export darf nur das Spiel enthalten. Einmal steckten 168 MB Screenshots darin, ohne dass es
       # jemand bemerkte - an der Groesse waere es aufgefallen.
       - name: Groesse pruefen
         run: |
-          ls -la "$RUNNER_TEMP"/linux/Conspiratio "$RUNNER_TEMP"/windows/Conspiratio
-          for datei in "$RUNNER_TEMP/linux/Conspiratio/Conspiratio.x86_64" "$RUNNER_TEMP/windows/Conspiratio/Conspiratio.exe"; do
+          ls -la "$RUNNER_TEMP"/linux/Conspiratio "$RUNNER_TEMP"/windows/Conspiratio "$RUNNER_TEMP/macos.zip"
+          for datei in "$RUNNER_TEMP/linux/Conspiratio/Conspiratio.x86_64" "$RUNNER_TEMP/windows/Conspiratio/Conspiratio.exe" "$RUNNER_TEMP/macos.zip"; do
             mb=$(( $(stat -c %s "$datei") / 1048576 ))
             if [ "$mb" -lt 200 ] || [ "$mb" -gt 450 ]; then
               echo "::error::$(basename "$datei") ist $mb MB gross, erwartet sind 200 bis 450 MB."
@@ -169,12 +174,19 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p "$RUNNER_TEMP/pakete"
-          for ziel in linux windows; do
+          # Godot benennt die App nach config/name ("Conspiratio.Godot"). Der Projektname bestimmt auch den
+          # Ordner fuer die Einstellungen und bleibt deshalb; umbenannt wird nur das Bundle.
+          mkdir -p "$RUNNER_TEMP/macos/Conspiratio"
+          unzip -q "$RUNNER_TEMP/macos.zip" -d "$RUNNER_TEMP/macos"
+          mv "$RUNNER_TEMP/macos/Conspiratio.Godot.app" "$RUNNER_TEMP/macos/Conspiratio/Conspiratio.app"
+          for ziel in linux windows macos; do
             cp LICENSE "$RUNNER_TEMP/$ziel/Conspiratio/LICENSE.txt"
           done
           chmod +x "$RUNNER_TEMP/linux/Conspiratio/Conspiratio.x86_64"
           tar -C "$RUNNER_TEMP/linux" -czf "$RUNNER_TEMP/pakete/Conspiratio-$VERSION-Linux.tar.gz" Conspiratio
           (cd "$RUNNER_TEMP/windows" && zip -qr "$RUNNER_TEMP/pakete/Conspiratio-$VERSION-Windows.zip" Conspiratio)
+          # zip unter Linux behaelt das Ausfuehrungsrecht, -y ausserdem Verknuepfungen.
+          (cd "$RUNNER_TEMP/macos" && zip -qry "$RUNNER_TEMP/pakete/Conspiratio-$VERSION-macOS.zip" Conspiratio)
           ls -la "$RUNNER_TEMP/pakete"
 
       # Unkomprimiert, die Pakete sind es schon.
@@ -217,9 +229,53 @@ jobs:
             exit 1
           fi
 
+  # Nicht pruefbar ist hier die Startsperre von macOS: Sie greift nur bei Dateien, die ein Browser
+  # heruntergeladen hat.
+  macos:
+    name: macOS pruefen
+    needs: bauen
+    runs-on: macos-latest
+
+    steps:
+      - name: Pakete herunterladen
+        uses: actions/download-artifact@v4
+        with:
+          name: pakete
+          path: pakete
+
+      - name: Entpacken und Signatur pruefen
+        run: |
+          ditto -x -k pakete/*-macOS.zip .
+          codesign --verify --deep --strict --verbose=2 Conspiratio/Conspiratio.app
+
+      # Die override.cfg liegt neben der Programmdatei im Bundle. Das bricht die Signatur, deshalb laeuft
+      # die Probe in einer Kopie.
+      - name: macOS-Fassung spielen lassen
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          cp -R Conspiratio/Conspiratio.app Probe.app
+          printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n' > Probe.app/Contents/MacOS/override.cfg
+          ./Probe.app/Contents/MacOS/Conspiratio.Godot --headless -- --jahre=5 --spieler=2 2>&1 | tee probe.log
+          if grep -qE "SCRIPT ERROR|Unhandled exception|Fehler beim" probe.log || ! grep -q "E2E-Durchlauf bestanden" probe.log; then
+            echo "::error::Die exportierte macOS-Fassung hat den Spieldurchlauf nicht bestanden."
+            exit 1
+          fi
+
+      # Die unveraenderte App mit Fenster, wie ein Spieler sie startet.
+      - name: macOS-Fassung normal starten
+        timeout-minutes: 5
+        run: |
+          set -o pipefail
+          ./Conspiratio/Conspiratio.app/Contents/MacOS/Conspiratio.Godot --quit-after 200 2>&1 | tee start.log
+          if grep -qE "SCRIPT ERROR|Unhandled exception|Failed to load" start.log; then
+            echo "::error::Die exportierte macOS-Fassung hat beim Start Fehler gemeldet."
+            exit 1
+          fi
+
   entwurf:
     name: Release-Entwurf anlegen
-    needs: [bauen, windows]
+    needs: [bauen, windows, macos]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
