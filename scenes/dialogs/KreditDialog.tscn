@@ -30,9 +30,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -400.0
-offset_top = -270.0
+offset_top = -280.0
 offset_right = 400.0
-offset_bottom = 270.0
+offset_bottom = 280.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_krdlg")
@@ -111,9 +111,9 @@ autowrap_mode = 3
 [node name="LabelAbsagen" type="Label" parent="Rahmen"]
 layout_mode = 0
 offset_left = 60.0
-offset_top = 384.0
+offset_top = 382.0
 offset_right = 740.0
-offset_bottom = 424.0
+offset_bottom = 442.0
 theme_override_colors/font_color = Color(0.16, 0.11, 0.05, 1)
 theme_override_font_sizes/font_size = 22
 text = "..."
@@ -124,9 +124,9 @@ autowrap_mode = 3
 [node name="HBoxKnoepfe" type="HBoxContainer" parent="Rahmen"]
 layout_mode = 0
 offset_left = 100.0
-offset_top = 434.0
+offset_top = 454.0
 offset_right = 700.0
-offset_bottom = 494.0
+offset_bottom = 514.0
 theme_override_constants/separation = 40
 alignment = 1
 

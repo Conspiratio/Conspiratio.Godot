@@ -237,7 +237,8 @@ public partial class DiagnoseManager : Node
 
 	/// <summary>
 	/// Öffnet das Standard-Mailprogramm mit vorausgefülltem Empfänger, Betreff und Text und zeigt das
-	/// ZIP im Dateimanager markiert an, damit der Nutzer es nur noch anhängen und senden muss.
+	/// ZIP im Dateimanager an, damit der Nutzer es nur noch anhängen und senden muss. Markiert ist es dort nur
+	/// unter Windows und macOS; unter Linux öffnet Godot lediglich den Ordner.
 	/// </summary>
 	public void OeffneMailEntwurf(string zipPfad, bool istFehler)
 	{
@@ -246,8 +247,8 @@ public partial class DiagnoseManager : Node
 		string rumpf =
 			"Bitte beschreibt hier, was passiert ist bzw. Euer Feedback:\n\n\n"
 			+ "------------------------------------------------------------\n"
-			+ "Hinweis: Der Dateimanager wurde bereits geöffnet und die Berichtsdatei\n"
-			+ "(" + Path.GetFileName(zipPfad) + ") ist markiert. Bitte hängt sie an diese E-Mail an.\n"
+			+ "Hinweis: Der Dateimanager zeigt den Ordner mit der Berichtsdatei\n"
+			+ "(" + Path.GetFileName(zipPfad) + "). Bitte hängt sie an diese E-Mail an.\n"
 			+ "Speicherort: " + zipPfad + "\n";
 
 		string mailto = "mailto:" + Kontaktadresse

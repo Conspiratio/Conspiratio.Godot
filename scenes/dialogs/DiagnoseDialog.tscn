@@ -111,18 +111,18 @@ offset_bottom = 458.0
 text = "Bericht erstellen & E-Mail vorbereiten"
 
 [node name="ButtonLogs" parent="Rahmen" instance=ExtResource("4_diag")]
-custom_minimum_size = Vector2(380, 48)
+custom_minimum_size = Vector2(285, 48)
 layout_mode = 0
 offset_left = 60.0
 offset_top = 468.0
-offset_right = 445.0
+offset_right = 345.0
 offset_bottom = 516.0
 text = "Log-Ordner öffnen"
 
 [node name="ButtonSpielstandOrdner" parent="Rahmen" instance=ExtResource("4_diag")]
-custom_minimum_size = Vector2(380, 48)
+custom_minimum_size = Vector2(485, 48)
 layout_mode = 0
-offset_left = 455.0
+offset_left = 355.0
 offset_top = 468.0
 offset_right = 840.0
 offset_bottom = 516.0

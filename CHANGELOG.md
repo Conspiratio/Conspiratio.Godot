@@ -6,7 +6,7 @@ _24.12.2026_
 
 ### [DE]
 
-- Neuer Kreditdialog beim Geldleiher (Lib 4.12.0): Statt „annehmen oder nicht" steht das Angebot jetzt mit einem `NumericButton` da, mit dem der Betrag bis zur angebotenen Höchstsumme frei gewählt wird. Darunter rechnet eine Zeile den gewählten Betrag sofort in Zinsen je Jahr, Zinsen insgesamt und **die Schlussrate** um – die ist der Teil, der überrascht, denn die Tilgung ist endfällig und wird erzwungen, notfalls ins Minus. Eine weitere Zeile sagt, wie viele der drei Absagen dieses Zuges noch übrig sind. Der Rechtsklick schließt den Dialog bewusst **nicht**: Sonst verfiele das Angebot, ohne dass die Absage gezählt würde.
+- Neuer Kreditdialog beim Geldleiher (Lib 4.12.0): Statt „annehmen oder nicht" steht das Angebot jetzt mit einem `NumericButton` da, mit dem der Betrag bis zur angebotenen Höchstsumme frei gewählt wird. Darunter rechnet eine Zeile den gewählten Betrag sofort in Zinsen je Jahr, Zinsen insgesamt und **die Schlussrate** um – die ist der Teil, der überrascht, denn die Tilgung ist endfällig und wird erzwungen, notfalls ins Minus. Eine weitere Zeile sagt, wie viele der drei Absagen dieses Zuges noch übrig sind. Der Rechtsklick lehnt das Angebot ab und zählt als Absage.
 - Die Lautstärkeregler geben wieder eine Hörprobe, wie im WinForms-Client: Am Ende des Ziehens spielt der Effekt-Regler das Bongo des Rechtsklicks, der Stimmen-Regler die Aufnahme „Bin ich laut genug?" (aus den WinForms-Ressourcen übernommen). Der Musikregler braucht keine – die Musik läuft ja bereits und ändert sich hörbar mit. Gespielt wird am Ende des Ziehens (`DragEnded`) statt bei jedem Zwischenwert, sonst ergäbe das Ziehen ein Stakkato; Tastatur und Mausrad lösen kein `DragEnded` aus und werden eigens abgefangen, damit der Regler auf diesen Wegen nicht stumm bleibt.
 - Im Hauptmenü läuft jetzt Hintergrundmusik. Bisher lief dort **gar keine**: Der Titelbildschirm startet die Introfanfare, und weil Intro und Outro einmalige Stücke sind, verstummt die Musik an deren Ende – die erste Hintergrundmusik kam erst im Kontor. Das Menü schaltet nun selbst auf die Standardmusik um, aber erst, wenn die Fanfare ausgespielt hat (der `SoundManager` meldet das über ein neues Ereignis); sie sofort zu überblenden wäre schlechter als die Stille, die es zu beheben gilt.
 - Die Ankündigung des nächsten Spielers ist wieder mittig. Der Auftragsfortschritt stand als dritte Zeile in einem nur 600 px breiten Label ohne `autowrap_mode`; eine Zeile wie „Auftrag ‚Kleiner Wohlstand': 270 / 100.000 Taler" braucht bei Schriftgröße 36 gut das Dreifache und zeichnete über beide Ränder hinaus – das ist der dokumentierte Label-Fallstrick, ein `Label` bricht ohne `autowrap_mode` weder um noch schneidet es ab. Beide Labels spannen jetzt fast die volle Breite und brechen um; die Auftragszeile steht in einem eigenen Label darunter, in kleinerer Schrift.
@@ -67,6 +67,10 @@ _24.12.2026_
 
 #### Behoben
 
+- Geldleiher: Nach vier laufenden Krediten gibt es wie im WinForms-Client keinen weiteren (Lib 4.14.1). Bisher bot er weiter an, und die Annahme des fünften Kredits scheiterte mit einem Fehler.
+- Kreditbuch: Vier Kredite passen jetzt auf das Pergament; der letzte Eintrag überdeckte den Schließen-Knopf.
+- Hauptmenü: Die Versionsnummer wird nicht mehr am rechten Rand abgeschnitten.
+- Der Feedback-Dialog nennt die Berichtsdatei und die E-Mail-Adresse, falls sich kein E-Mail-Programm öffnet.
 - Silber lässt sich wieder fördern: In Icepike, Hilligen, Dragonrock und Crowbrigde fehlte der Werkstattplatz dafür vollständig.
 - Ein Duell kommt jetzt auch zustande, wenn der Gegner über die Schaltfläche „Liste“ gewählt wird. Bisher öffneten sich dort nur seine Details.
 - „Weiter“ steht bei der Wahl jetzt mittig, ebenso „Schließen“ und ähnliche Knöpfe in 19 weiteren Dialogen.
@@ -223,7 +227,7 @@ _24.12.2026_
 
 ### [EN]
 
-- New credit dialog at the moneylender (Lib 4.12.0): instead of "take it or leave it", the offer now comes with a `NumericButton` for choosing any amount up to the offered maximum. A line below converts the chosen amount straight into interest per year, total interest and **the final instalment** - the part that surprises people, since repayment is a single bullet payment and is enforced, into the red if need be. Another line says how many of this turn's three refusals are left. Right-click deliberately does **not** close the dialog: the offer would lapse without the refusal being counted.
+- New credit dialog at the moneylender (Lib 4.12.0): instead of "take it or leave it", the offer now comes with a `NumericButton` for choosing any amount up to the offered maximum. A line below converts the chosen amount straight into interest per year, total interest and **the final instalment** - the part that surprises people, since repayment is a single bullet payment and is enforced, into the red if need be. Another line says how many of this turn's three refusals are left. Right-click declines the offer and counts as a refusal.
 - The volume sliders play an audible sample again, as in the WinForms client: at the end of a drag the effects slider plays the right-click bongo and the voice slider the recording "Bin ich laut genug?" (taken over from the WinForms resources). The music slider needs none - the music is already playing and changes audibly with it. The sample plays at the end of the drag (`DragEnded`) rather than on every intermediate value, which would turn dragging into a staccato; keyboard and mouse wheel raise no `DragEnded` and are handled separately so the slider is not silent on those routes.
 - The main menu now has background music. Until now it had **none at all**: the title screen starts the intro fanfare, and since intro and outro are one-off pieces the music falls silent at their end - the first background music arrived only in the counting house. The menu now switches to the standard music itself, but only once the fanfare has played out (the `SoundManager` announces this via a new event); cross-fading it immediately would be worse than the silence being fixed.
 - The next-player announcement is centred again. The mission progress stood as a third line in a label only 600 px wide with no `autowrap_mode`; a line such as "Auftrag 'Kleiner Wohlstand': 270 / 100.000 Taler" needs a good three times that at font size 36 and drew past both edges - the documented label trap: without `autowrap_mode` a `Label` neither wraps nor truncates. Both labels now span nearly the full width and wrap; the mission line sits in a label of its own below, in a smaller size.
@@ -283,6 +287,10 @@ _24.12.2026_
 
 #### Fixed
 
+- Moneylender: after four running loans there is no further one, as in the WinForms client (Lib 4.14.1). He used to keep offering, and accepting the fifth loan failed with an error.
+- Credit book: four loans now fit on the parchment; the last entry used to cover the close button.
+- Main menu: the version number is no longer cut off at the right edge.
+- The feedback dialog names the report file and the e-mail address in case no mail program opens.
 - Silver can be mined again: in Icepike, Hilligen, Dragonrock and Crowbrigde the workshop slot for it was missing entirely.
 - A duel now also takes place when the opponent is chosen through the "Liste" button. Previously only their details opened there.
 - "Weiter" is now centred during elections, as are "Schließen" and similar buttons in 19 other dialogs.
