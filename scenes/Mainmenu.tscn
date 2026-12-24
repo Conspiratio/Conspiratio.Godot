@@ -37,6 +37,7 @@ offset_left = -505.0
 offset_top = -31.2
 offset_right = -7.0
 offset_bottom = -4.20001
+grow_horizontal = 0
 theme_override_colors/font_color = Color(1, 0.878431, 0, 1)
 text = "Klicken für Changelog - Version:"
 

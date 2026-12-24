@@ -74,8 +74,8 @@ public partial class DiagnoseDialog : DialogBase
 		if (_istFehler)
 			DiagnoseManager.Instance.CrashQuittieren();
 
-		_labelStatus.Text = "Bericht erstellt. Euer E-Mail-Programm wurde geöffnet – bitte die im\n"
-		                    + "Dateimanager markierte Datei anhängen und die Nachricht absenden.";
+		_labelStatus.Text = "Bericht erstellt. Bitte hängt die Datei " + System.IO.Path.GetFileName(zipPfad) + " aus dem geöffneten Ordner an die E-Mail an.\n"
+		                    + "Öffnet sich kein E-Mail-Programm, schickt sie an " + DiagnoseManager.Kontaktadresse + ".";
 	}
 
 	private void OnLogsOeffnen()

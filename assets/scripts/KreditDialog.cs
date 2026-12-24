@@ -68,15 +68,8 @@ public partial class KreditDialog : DialogBase
 	}
 
 	/// <summary>
-	/// Solange der Dialog offen ist, ist eine Entscheidung verlangt: Ein Rechtsklick darf ihn nicht
-	/// schließen, sonst verfiele das Angebot, ohne dass die Absage gezählt würde.
-	/// </summary>
-	protected override void OnNextOrClose()
-	{
-	}
-
-	/// <summary>
 	/// Zeigt das Angebot und liefert den gewählten Betrag zurück – 0, wenn der Spieler ablehnt.
+	/// Auch der Rechtsklick lehnt ab, wie im WinForms-Original; er zählt beim Aufrufer als Absage.
 	/// </summary>
 	public async Task<int> ShowDialog(KreditAngebot angebot, int verbleibendeAbsagen)
 	{
