@@ -2,7 +2,7 @@
 
 ## 0.9.0-godot-beta
 
-_Unreleased_
+_24.12.2026_
 
 ### [DE]
 
