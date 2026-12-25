@@ -1,5 +1,21 @@
 ﻿# Changelog Conspiratio Godot
 
+## [Unreleased]
+
+### [DE]
+
+- 17 und 4: Zwei Asse auf der ersten Hand („Feuer“) gewinnen jetzt sofort den einfachen Einsatz, auch beim Gegner (Lib 4.14.2). Bisher galten sie als 22 Punkte, und das Spiel bot trotzdem eine weitere Karte an, mit der man sich zwangsläufig überkaufte. Ein Ass zählt weiterhin immer 11 Punkte. Der Eröffnungstext nennt die Regel.
+- Jahresbuch: Als mangels Lagerraum verloren gilt nur noch der Teil der Jahresproduktion, der keinen Platz fand (Lib 4.14.2). Bisher zählte das bereits gefüllte Lager mit, bei 5.034 geschorener Wolle also ein Verlust von 20.724. Falsch war nur die Meldung, nicht der Lagerbestand.
+- Jahresbuch: Das Können steht jetzt hinter jeder hergestellten Ware, sobald Ihr für eine davon etwas gelernt habt. Bisher fehlte es bei Waren mit Können 0, was wie eine vergessene Angabe aussah.
+- Wareneinkauf bei knappem Lager: Passt nur ein Teil hinein, wird dieser Teil jetzt auch bezahlt (Lib 4.14.2). Bisher kam bei vorhandenem Altbestand die Meldung „keinen ausreichenden Lagerraum", und die Ware lag trotzdem kostenlos im Lager.
+
+### [EN]
+
+- Twenty-one: two aces in the first hand (“Feuer”) now win the single stake at once, for the opponent as well (Lib 4.14.2). They used to count as 22 points, and the game still offered another card, which inevitably went bust. An ace still always counts 11 points. The opening text states the rule.
+- Yearly book: only the part of the year's production that found no room now counts as lost for lack of storage (Lib 4.14.2). Previously the goods already in storage were counted too, giving a loss of 20,724 for 5,034 wool shorn. Only the message was wrong, not the stock.
+- Yearly book: your skill is now shown for every product as soon as you have learned something about one of them. Products with a skill of 0 used to be left blank, which looked like a missing entry.
+- Buying goods with scarce storage: if only part of the order fits, that part is now paid for (Lib 4.14.2). Previously, with existing stock, the message said there was not enough storage, yet the goods ended up in storage for free.
+
 ## 0.9.0-godot-beta
 
 _24.12.2026_
