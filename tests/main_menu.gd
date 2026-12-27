@@ -139,6 +139,71 @@ func check_deleting_saves() -> bool:
 	return true
 
 
+func open_menu() -> Node:
+	change_scene_to_file("res://scenes/Main.tscn")
+	await scene_changed
+	for i in 10: # The question follows a few frames after the menu.
+		await process_frame
+	return current_scene
+
+
+func asked_version() -> String:
+	var config := ConfigFile.new()
+	config.load("user://client.cfg")
+	return config.get_value("update", "zuletzt_gefragt", "")
+
+
+# A new version is offered once, never on top of another window, and stays reachable through its own line.
+func check_update_hint() -> bool:
+	var main := await open_menu()
+	var line: BaseButton = main.get_node_or_null("Mainmenu/LinkButtonUpdate")
+	if line == null or line.visible:
+		push_error("Without a new version there must be a hidden update line")
+		return false
+
+	var assets := []
+	for package in ["Windows.zip", "Linux.tar.gz"]:
+		assets.append({"name": "Conspiratio-99.0.0-godot-beta-" + package, "size": 243118034,
+			"digest": "sha256:" + "a".repeat(64), "browser_download_url": "http://127.0.0.1:9/" + package})
+	var releases := JSON.stringify([{"tag_name": "v99.0.0-godot-beta", "prerelease": true, "draft": false,
+		"html_url": "http://127.0.0.1:9/", "assets": assets}])
+	await click(main.get_node("Mainmenu/VBoxContainer/ButtonOptions"))
+	root.get_node("UpdateManager").VerarbeiteAntwort(releases)
+	for i in 10:
+		await process_frame
+	if not line.visible or not "99.0.0" in line.text:
+		push_error("The update line does not show the new version")
+		return false
+	if main.get_node("YesNoDialog").visible or asked_version() != "":
+		push_error("The update question covered the options or was used up without being seen")
+		return false
+	for other in ["LinkButtonVersion", "VBoxContainer/ButtonExit"]:
+		if line.get_global_rect().intersects(main.get_node("Mainmenu/" + other).get_global_rect()):
+			push_error("The update line overlaps " + other)
+			return false
+
+	main = await open_menu()
+	var question := main.get_node("YesNoDialog")
+	var text: String = question.get_node("Panel/NinePatchRect/LabelQuestion").text
+	if not question.visible or not "99.0.0" in text or not "243 MB" in text:
+		push_error("The new version was not offered: " + text)
+		return false
+	await click(question.get_node("Panel/NinePatchRect/LinkButtonNo"))
+
+	main = await open_menu()
+	question = main.get_node("YesNoDialog")
+	line = main.get_node("Mainmenu/LinkButtonUpdate")
+	if question.visible or not line.visible or asked_version() != "99.0.0-godot-beta":
+		push_error("The same version was offered twice or the line is gone")
+		return false
+	await click(line)
+	if not question.visible:
+		push_error("The update line does not repeat the question")
+		return false
+	await click(question.get_node("Panel/NinePatchRect/LinkButtonNo"))
+	return true
+
+
 func remove_test_dir() -> void:
 	for dir in [test_dir.path_join("saves"), test_dir]:
 		for file in DirAccess.get_files_at(dir):
@@ -164,6 +229,8 @@ func run() -> void:
 		push_error("A save menu covered the active modal dialog")
 		ok = false
 	if not await check_deleting_saves():
+		ok = false
+	if not await check_update_hint():
 		ok = false
 
 	root.get_node("SoundManager").queue_free()

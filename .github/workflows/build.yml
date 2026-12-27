@@ -80,6 +80,21 @@ jobs:
             fi
           done
 
+      # Legt eine Absturzdatei an, wie sie ein abgestürztes Spiel hinterlässt. Wo sie liegt, steht schon beim
+      # Programmstart fest, deshalb lenkt nicht der Test den Benutzerordner um, sondern dieser Schritt.
+      - name: Absturzfrage
+        timeout-minutes: 2
+        run: |
+          set -o pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/absturz" CONSPIRATIO_SPIELSTAENDE="$RUNNER_TEMP/absturz"
+          mkdir -p "$XDG_DATA_HOME/godot/app_userdata/Conspiratio.Godot/diagnose/crash"
+          echo "Testabsturz" > "$XDG_DATA_HOME/godot/app_userdata/Conspiratio.Godot/diagnose/crash/last-crash.txt"
+          $GODOT --headless --path . --script tests/crash_question.gd 2>&1 | tee menuetest.log
+          if grep -qE "SCRIPT ERROR|Unhandled exception" menuetest.log; then
+            echo "::error::Der Test der Absturzfrage hat Skriptfehler gemeldet (siehe Ausgabe oben)."
+            exit 1
+          fi
+
       # Spielt ein komplettes Spiel im Hot-Seat über mehrere Jahre: Zugbeginn, Rundgang durch die
       # Bereiche des Kontors, Zugende, Abrechnung, Wahlen, Jahresende-Ereignisse und zum Schluss eine
       # Speichern-/Laden-Probe. Der Treiber beendet sich mit Code 1, wenn der Ablauf hängt oder der
