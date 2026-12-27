@@ -93,7 +93,8 @@ public partial class KartenspielDialog : Control
 		_numericEinsatz.Wert = spiel.MinEinsatz;
 
 		SetzeText("Ihr habt Euch entschieden, in diesem Jahr mit " + spiel.GegnerName + " eine Runde 17 und 4 zu spielen, wobei " +
-		          spiel.GegnerErSie + " die Aufgabe des Bankhalters übernimmt.\n\nNach einem Blick in Euren Geldbeutel legt " +
+		          spiel.GegnerErSie + " die Aufgabe des Bankhalters übernimmt. " +
+		          "Zwei Asse auf der ersten Hand gewinnen sofort.\n\nNach einem Blick in Euren Geldbeutel legt " +
 		          spiel.GegnerName + " einen Mindesteinsatz von " + spiel.MinEinsatz.ToStringGeld() + " fest.\n\nWie viel wollt Ihr setzen?");
 
 		_hboxEinsatz.Visible = true;
@@ -102,7 +103,7 @@ public partial class KartenspielDialog : Control
 
 		int einsatz = _numericEinsatz.Wert;
 		spiel.SetzeEinsatz(einsatz);
-		HaengeAn("\n\n\nIhr entschließt Euch " + einsatz.ToStringGeld() + " zu setzen.");
+		HaengeAn("\n\nIhr entschließt Euch " + einsatz.ToStringGeld() + " zu setzen.");
 		await WarteAufWeiter();
 
 		// Austeilen
@@ -110,6 +111,17 @@ public partial class KartenspielDialog : Control
 		var start = spiel.Austeilen();
 		HaengeAn(" Euer Kontrahent erhält als erste Karte " + start.GegnerKarteName + " und besitzt somit " + start.GegnerPunkte + " Punkte.");
 		await WarteAufWeiter();
+
+		// Zwei Asse („Feuer"): Die Runde ist gewonnen, eine weitere Karte könnte nur noch schaden.
+		if (start.IstFeuer)
+		{
+			HaengeAn("\nIhr erhaltet Eure ersten beiden Karten, " + start.EigeneKarte1Name + " und " + start.EigeneKarte2Name + ".\n" +
+			         spiel.FeuerAuswerten());
+			await WarteAufWeiter();
+			Schliessen();
+			return;
+		}
+
 		HaengeAn("\nIhr erhaltet Eure ersten beiden Karten, " + start.EigeneKarte1Name + " und " + start.EigeneKarte2Name +
 		         " und besitzt damit schon " + start.EigenePunkte + " Punkte.");
 		HaengeAn(" Wollt Ihr noch eine weitere Karte ziehen?");

@@ -407,6 +407,15 @@ public partial class Kontor : Control
 		{
 			produktion = "Produktion\n\n";
 
+			// Das Können steht hinter jeder Ware, sobald der Spieler für eine davon etwas getan hat.
+			// Nur die geübten Waren zu beschriften, las sich wie eine vergessene Angabe bei den übrigen.
+			// Ganz ohne Können bleibt es weg – sonst stünde im ersten Spieljahr hinter jeder Ware
+			// „unkundig, 0", und die Dauerauskunft ist ohnehin die Warenspalte der Stadtansicht.
+			bool koennenNennen = false;
+
+			for (int rohstoffId = 1; rohstoffId < SW.Statisch.GetMaxRohID(); rohstoffId++)
+				koennenNennen |= buch.ProduzierteWaren[rohstoffId] != 0 && buch.ProduktionsfertigkeitProzent[rohstoffId] > 0;
+
 			for (int rohstoffId = 1; rohstoffId < SW.Statisch.GetMaxRohID(); rohstoffId++)
 			{
 				if (buch.ProduzierteWaren[rohstoffId] == 0)
@@ -417,12 +426,10 @@ public partial class Kontor : Control
 					buch.ProduzierteWaren[rohstoffId] + " " + SW.Dynamisch.GetRohstoffwithID(rohstoffId).GetRohName();
 
 				// Ursache neben die Wirkung: Die Qualitätsangabe davor ist der Jahreswürfel, und das
-				// Können ist es, das dessen untere Hälfte anhebt. Es steht hier nur, wenn der Spieler
-				// etwas dafür getan hat – sonst stünde im ersten Spieljahr hinter jeder Ware
-				// „unkundig (0)", und die Dauerauskunft ist ohnehin die Warenspalte der Stadtansicht.
+				// Können ist es, das dessen untere Hälfte anhebt.
 				int koennen = buch.ProduktionsfertigkeitProzent[rohstoffId];
 
-				if (koennen > 0)
+				if (koennenNennen)
 					produktion += " (Euer Können: " +
 					              ProduktionsfertigkeitManager.FertigkeitAlsText(koennen) + ", " + koennen + ")";
 

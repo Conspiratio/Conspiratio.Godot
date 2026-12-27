@@ -39,6 +39,16 @@ public partial class SoundManager : Node
 	private const float StilleDb = -40f;
 	private const double UeberblendDauer = 1.5;
 
+	/// <summary>
+	/// So weit tritt die Musik während einer Sprachausgabe zurück. Die Aufnahmen sind mit rund −20 LUFS
+	/// leiser als die Musikstücke (−9 bis −17 LUFS) und gingen bei gleich gestellten Reglern darin unter.
+	/// Im Original fiel das nicht auf: Dort standen Musik und Stimmen ab Werk auf 10 % und 65 %, also
+	/// 16 dB auseinander.
+	/// </summary>
+	private const float MusikabsenkungDb = -16f;
+	private const double AbsenkDauer = 0.3;
+	private const double AnhebeDauer = 1.0;
+
 	// Zu jeder Kategorie die Stücke (Ressourcenpfade). Neue Titel: Datei ablegen und Pfad ergänzen.
 	private static readonly Dictionary<MusikKategorie, string[]> Musikstuecke = new()
 	{
@@ -127,6 +137,14 @@ public partial class SoundManager : Node
 	private AudioStreamPlayer _musik;
 	private MusikKategorie _aktuelleKategorie = MusikKategorie.Keine;
 	private Tween _musikTween;
+
+	/// <summary>
+	/// Eigener Verstärker auf dem Musik-Bus nur für die Absenkung. Die Lautstärke des Busses gehört dem
+	/// Regler im Einstellungsfenster, die des Players dem Überblenden – beide bleiben so unberührt.
+	/// </summary>
+	private readonly AudioEffectAmplify _musikabsenkung = new();
+	private Tween _absenkTween;
+	private Tween _ansageTween;
 	private readonly RandomNumberGenerator _rng = new();
 
 	/// <summary>
@@ -165,6 +183,7 @@ public partial class SoundManager : Node
 		_musik = new AudioStreamPlayer { Bus = BusMusik };
 		AddChild(_musik);
 		_musik.Finished += OnMusikstueckFertig;
+		AudioServer.AddBusEffect(AudioServer.GetBusIndex(BusMusik), _musikabsenkung);
 
 		// Gespeicherte Lautstärke-Einstellungen auf die Audio-Busse anwenden.
 		AudioEinstellungen.AlleAnwenden();
@@ -184,8 +203,19 @@ public partial class SoundManager : Node
 
 	public void PlayFanfare() => SpieleEffekt(_sfxFanfare);
 
-	/// <summary>Länge der Fanfare in Sekunden – z. B. um eine Sprachausgabe erst danach zu starten.</summary>
-	public double GetFanfareLaenge() => _sfxFanfare?.GetLength() ?? 0;
+	/// <summary>
+	/// Spielt die Fanfare und erst nach ihrem Ende die Sprachausgaben, damit sie sich nicht überlagern.
+	/// Eine noch ausstehende Ansage verfällt, wenn schon die nächste Urkunde verliehen wird.
+	/// </summary>
+	public void SpieleFanfareUndStimmen(params string[] pfade)
+	{
+		PlayFanfare();
+
+		_ansageTween?.Kill();
+		_ansageTween = CreateTween();
+		_ansageTween.TweenInterval(_sfxFanfare.GetLength());
+		_ansageTween.TweenCallback(Callable.From(() => SpieleStimmen(pfade)));
+	}
 
 	/// <summary>
 	/// Hörprobe für den Effekt-Regler im Einstellungsfenster (im Original das Bongo des Rechtsklicks).
@@ -244,7 +274,10 @@ public partial class SoundManager : Node
 	private void NaechsteStimme()
 	{
 		if (_stimmenQueue.Count == 0)
+		{
+			BlendeMusikabsenkung(0f, AnhebeDauer);
 			return;
+		}
 
 		var stream = GD.Load<AudioStream>(_stimmenQueue.Dequeue());
 
@@ -256,6 +289,17 @@ public partial class SoundManager : Node
 
 		_stimme.Stream = stream;
 		_stimme.Play();
+
+		// Sind die Stimmen ganz heruntergeregelt, gäbe es für die leisere Musik keinen hörbaren Grund.
+		if (ClientSettings.StimmenLautstaerke > 0)
+			BlendeMusikabsenkung(MusikabsenkungDb, AbsenkDauer);
+	}
+
+	private void BlendeMusikabsenkung(float zielDb, double dauer)
+	{
+		_absenkTween?.Kill();
+		_absenkTween = CreateTween();
+		_absenkTween.TweenProperty(_musikabsenkung, "volume_db", zielDb, dauer);
 	}
 
 	// --- Musik ---

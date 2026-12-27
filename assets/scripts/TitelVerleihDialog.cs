@@ -49,28 +49,16 @@ public partial class TitelVerleihDialog : DialogBase
 		return ShowAndAwait();
 	}
 
-	/// <summary>
-	/// Spielt zuerst die Fanfare und – erst nachdem diese verklungen ist – die Sprachausgabe, damit sich
-	/// beide wie im Original nicht überlappen.
-	/// </summary>
-	private async void SpieleFanfareUndSprachausgabe(TitelverleihungErgebnis ergebnis)
-	{
-		SoundManager.Instance.PlayFanfare();
-
-		double fanfareLaenge = SoundManager.Instance.GetFanfareLaenge();
-		if (fanfareLaenge > 0)
-			await ToSignal(GetTree().CreateTimer(fanfareLaenge), SceneTreeTimer.SignalName.Timeout);
-
-		SpieleSprachausgabe(ergebnis);
-	}
-
-	/// <summary>Spielt zum verliehenen Titel die passende Sprachausgabe (nach der Fanfare).</summary>
-	private static void SpieleSprachausgabe(TitelverleihungErgebnis ergebnis)
+	/// <summary>Spielt die Fanfare und danach die zum verliehenen Titel passende Sprachausgabe.</summary>
+	private static void SpieleFanfareUndSprachausgabe(TitelverleihungErgebnis ergebnis)
 	{
 		if (ergebnis.TitelTyp == null || !VoiceDateien.TryGetValue(ergebnis.TitelTyp, out var dateien))
+		{
+			SoundManager.Instance.PlayFanfare();
 			return;
+		}
 
 		string stamm = ergebnis.Maennlich ? dateien.Maennlich : dateien.Weiblich;
-		SoundManager.Instance.SpieleStimme("res://assets/voice/31_wir_verfuegen_hiermit_" + stamm + ".wav");
+		SoundManager.Instance.SpieleFanfareUndStimmen("res://assets/voice/31_wir_verfuegen_hiermit_" + stamm + ".wav");
 	}
 }
