@@ -24,6 +24,7 @@ config/icon="res://assets/icons/IconC.ico"
 
 DiagnoseManager="*res://scenes/managers/DiagnoseManager.tscn"
 SoundManager="*res://scenes/managers/SoundManager.tscn"
+UpdateManager="*res://scenes/managers/UpdateManager.tscn"
 
 [debug]
 

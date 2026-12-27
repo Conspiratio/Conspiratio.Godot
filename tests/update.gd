@@ -153,6 +153,31 @@ func check_startparameter() -> void:
 	erwarte("--script" in Installation.StarteParameter(), "Startparameter vollstaendig")
 
 
+func check_manager() -> void:
+	var manager := root.get_node_or_null("UpdateManager")
+	if manager == null:
+		erwarte(false, "Autoload UpdateManager vorhanden")
+		return
+	erwarte(manager.Angebot == null, "Im Editor wird nicht gesucht")
+	# Niemand lauscht an Port 9. Das darf weder stoeren noch als Fehler im Log stehen.
+	ProjectSettings.set_setting("conspiratio/update/quelle", "http://127.0.0.1:9/")
+	var gescheitert := [false]
+	var anfrage: HTTPRequest = manager.get_child(0)
+	anfrage.request_completed.connect(func(ergebnis, _code, _kopf, _inhalt): gescheitert[0] = ergebnis != HTTPRequest.RESULT_SUCCESS, CONNECT_ONE_SHOT)
+	manager.StarteSuche()
+	var frist := Time.get_ticks_msec() + 12000
+	while not gescheitert[0] and Time.get_ticks_msec() < frist:
+		await process_frame
+	erwarte(gescheitert[0], "Die Suche ohne Gegenstelle endet von selbst")
+	erwarte(manager.Angebot == null, "Ohne Netz bleibt es still")
+	var gemeldet := [0]
+	manager.AngebotGefunden.connect(func(): gemeldet[0] += 1)
+	manager.VerarbeiteAntwort("kaputt")
+	erwarte(gemeldet[0] == 0 and manager.Angebot == null, "Eine kaputte Antwort ist kein Angebot")
+	manager.VerarbeiteAntwort(JSON.stringify([release("v99.0.0-godot-beta")]))
+	erwarte(gemeldet[0] == 1 and manager.Angebot != null and manager.Angebot.Version == "99.0.0-godot-beta", "Angebot gemeldet")
+
+
 func remove_dir(dir: String) -> void:
 	for unterordner in DirAccess.get_directories_at(dir):
 		remove_dir(dir.path_join(unterordner))
@@ -191,6 +216,7 @@ func run() -> void:
 	check_kaputte_antworten()
 	check_installation()
 	check_startparameter()
+	await check_manager()
 
 	root.get_node("SoundManager").queue_free()
 	await create_timer(0.25).timeout

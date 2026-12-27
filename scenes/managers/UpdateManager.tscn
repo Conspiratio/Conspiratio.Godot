@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://cupdatemgr001"]
+
+[ext_resource type="Script" path="res://assets/scripts/managers/UpdateManager.cs" id="1_upd"]
+
+[node name="UpdateManager" type="Node"]
+script = ExtResource("1_upd")

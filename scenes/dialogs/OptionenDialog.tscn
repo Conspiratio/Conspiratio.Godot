@@ -27,9 +27,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -500.0
-offset_top = -340.0
+offset_top = -370.0
 offset_right = 500.0
-offset_bottom = 343.0
+offset_bottom = 373.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_optdlg")
@@ -99,6 +99,12 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.16, 0.11, 0.05, 1)
 text = "Vollbildmodus"
 
+[node name="CheckUpdates" parent="Rahmen/VBoxChecks" instance=ExtResource("4_optdlg")]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16, 0.11, 0.05, 1)
+text = "Beim Start nach
+neuer Version suchen"
+
 [node name="VBoxSlider" type="VBoxContainer" parent="Rahmen"]
 layout_mode = 0
 offset_left = 560.0
@@ -143,18 +149,18 @@ value = 100.0
 [node name="LabelAgg" type="Label" parent="Rahmen"]
 layout_mode = 0
 offset_left = 70.0
-offset_top = 550.0
+offset_top = 610.0
 offset_right = 700.0
-offset_bottom = 582.0
+offset_bottom = 642.0
 theme_override_colors/font_color = Color(0.16, 0.11, 0.05, 1)
 text = "Aggressivität der KI-Spieler: 50 %"
 
 [node name="SliderKiAggressivitaet" type="HSlider" parent="Rahmen"]
 layout_mode = 0
 offset_left = 70.0
-offset_top = 594.0
+offset_top = 654.0
 offset_right = 700.0
-offset_bottom = 622.0
+offset_bottom = 682.0
 min_value = 1.0
 max_value = 100.0
 value = 50.0

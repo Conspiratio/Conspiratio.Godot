@@ -44,6 +44,15 @@ func check_options() -> bool:
 	if panel.get_node("SliderKiAggressivitaet").value != 73 or not "73" in panel.get_node("LabelAgg").text:
 		push_error("Reopening options did not restore the AI aggression")
 		ok = false
+	var updates := panel.get_node_or_null("VBoxChecks/CheckUpdates")
+	if updates == null or not updates.button_pressed:
+		push_error("Looking for updates is not on by default")
+		return false
+	updates.button_pressed = false
+	panel = await open_options()
+	if panel.get_node("VBoxChecks/CheckUpdates").button_pressed:
+		push_error("Reopening options did not restore the update check")
+		ok = false
 	return ok
 
 
