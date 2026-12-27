@@ -74,6 +74,7 @@ public partial class Main : Control
 	public AuftragSiegDialog AuftragSiegDialog;
 	public BestenlisteDialog BestenlisteDialog;
 	public DuellDialog DuellDialog;
+	public UpdateDialog UpdateDialog;
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()

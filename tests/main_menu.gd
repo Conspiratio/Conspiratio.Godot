@@ -200,7 +200,24 @@ func check_update_hint() -> bool:
 	if not question.visible:
 		push_error("The update line does not repeat the question")
 		return false
+
+	# The running program is Godot itself here, so accepting must fail and leave it alone.
+	var program := FileAccess.get_sha256(OS.get_executable_path())
+	await click(question.get_node("Panel/NinePatchRect/LinkButtonYes"))
+	for i in 10:
+		await process_frame
+	text = question.get_node("Panel/NinePatchRect/LabelQuestion").text
+	if not question.visible or not "ausgelieferten Fassung" in text or not "unverändert" in text:
+		push_error("A failed update was not explained: " + text)
+		return false
+	if FileAccess.get_sha256(OS.get_executable_path()) != program:
+		push_error("The update touched Godot itself")
+		return false
 	await click(question.get_node("Panel/NinePatchRect/LinkButtonNo"))
+	for child in main.get_children():
+		if child is Control and child.visible and child.name != "Mainmenu":
+			push_error("The menu is still covered by " + child.name)
+			return false
 	return true
 
 

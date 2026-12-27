@@ -127,6 +127,10 @@ func check_installation() -> void:
 	erwarte(dateien(ordner) == ["Mein Spiel.exe"] and not DirAccess.dir_exists_absolute(lade_ordner), "Aufgeraeumt")
 	Installation.RaeumeAuf(programm, lade_ordner) # Zweimal schadet nicht.
 	erwarte(lies(programm) == "neu", "Aufraeumen laesst das Spiel in Ruhe")
+	DirAccess.rename_absolute(programm, programm + ".alt")
+	Installation.RaeumeAuf(programm, lade_ordner)
+	erwarte(lies(programm + ".alt") == "neu", "Das einzige Exemplar des Spiels wird nie geloescht")
+	DirAccess.rename_absolute(programm + ".alt", programm)
 
 	erwarte(Installation.Tausche(programm) != "", "Ohne .neu gibt es nichts zu tauschen")
 	erwarte(dateien(ordner) == ["Mein Spiel.exe"] and lies(programm) == "neu", "Der erste Schritt wird zurueckgenommen")

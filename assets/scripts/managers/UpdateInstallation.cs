@@ -170,10 +170,15 @@ public partial class UpdateInstallation : RefCounted
 		}
 	}
 
-	/// <summary>Löscht, was ein Update hinterlassen hat: die alte Fassung, halbfertige Dateien, den Download.</summary>
+	/// <summary>
+	/// Löscht, was ein Update hinterlassen hat: die alte Fassung, halbfertige Dateien, den Download. Die alte
+	/// Fassung bleibt, wenn keine neue an ihrer Stelle liegt – dann wäre sie das einzige Exemplar des Spiels.
+	/// </summary>
 	public static void RaeumeAuf(string programm, string ladeOrdner)
 	{
-		LoescheDatei(programm + EndungAlt);
+		if (File.Exists(programm))
+			LoescheDatei(programm + EndungAlt);
+
 		LoescheDatei(programm + EndungNeu);
 
 		try

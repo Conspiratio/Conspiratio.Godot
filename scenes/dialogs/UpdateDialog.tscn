@@ -1,0 +1,92 @@
+[gd_scene load_steps=7 format=3 uid="uid://cupdatedlg001"]
+
+[ext_resource type="Script" path="res://assets/scripts/UpdateDialog.cs" id="1_upd"]
+[ext_resource type="Texture2D" uid="uid://cq1th2hp46uxa" path="res://assets/backgrounds/BackgroundDialog.png" id="2_upd"]
+[ext_resource type="Theme" uid="uid://bkne0d4c2vxts" path="res://assets/resources/standard_theme.tres" id="3_upd"]
+[ext_resource type="PackedScene" uid="uid://ks7nlqqiwarp" path="res://scenes/controls/LinkButtonWithSounds.tscn" id="4_upd"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_leer"]
+bg_color = Color(0.16, 0.11, 0.05, 0.18)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.16, 0.11, 0.05, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_voll"]
+bg_color = Color(0.45, 0.16, 0.08, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.16, 0.11, 0.05, 1)
+
+[node name="UpdateDialog" type="Control" groups=["Dialogs"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("3_upd")
+script = ExtResource("1_upd")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Rahmen" type="NinePatchRect" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -358.0
+offset_top = -150.0
+offset_right = 358.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_upd")
+patch_margin_left = 15
+patch_margin_top = 15
+patch_margin_right = 15
+patch_margin_bottom = 15
+
+[node name="LabelStatus" type="Label" parent="Rahmen"]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 40.0
+offset_right = 674.0
+offset_bottom = 130.0
+theme_override_colors/font_color = Color(0.16, 0.11, 0.05, 1)
+text = "Lade Conspiratio …"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Fortschritt" type="ProgressBar" parent="Rahmen"]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 146.0
+offset_right = 654.0
+offset_bottom = 176.0
+theme_override_styles/background = SubResource("StyleBoxFlat_leer")
+theme_override_styles/fill = SubResource("StyleBoxFlat_voll")
+show_percentage = false
+
+[node name="LinkButtonAbbrechen" parent="Rahmen" instance=ExtResource("4_upd")]
+layout_mode = 0
+focus_mode = 2
+offset_left = 293.0
+offset_top = 210.0
+offset_right = 423.0
+offset_bottom = 250.0
+text = "Abbrechen"

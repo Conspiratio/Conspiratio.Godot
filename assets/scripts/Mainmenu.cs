@@ -116,7 +116,10 @@ public partial class Mainmenu : Control
 			    angebot.HatPaket ? "Ja, aktualisieren" : "Ja, öffnen", "Später") != DialogResultGame.Yes)
 			return;
 
-		OS.ShellOpen(angebot.Seite);
+		if (angebot.HatPaket)
+			await _main.UpdateDialog.ShowDialog(angebot);
+		else
+			OS.ShellOpen(angebot.Seite);
 	}
 
 	/// <summary>

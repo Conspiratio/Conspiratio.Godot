@@ -1,11 +1,25 @@
 using System.Text;
+using System.Threading.Tasks;
 using Godot;
 
 namespace Conspiratio.Godot.assets.scripts.managers;
 
+/// <summary>Woran das Selbstupdate gerade arbeitet.</summary>
+public enum UpdateSchritt
+{
+	Ruhe,
+	Laden,
+	Pruefen,
+	Entpacken,
+	Tauschen
+}
+
+/// <summary>Ausgang eines Selbstupdates. Der Grund ist ein Satz für den Spieler.</summary>
+public readonly record struct UpdateErgebnis(bool Erfolg, bool Abgebrochen, string Grund);
+
 /// <summary>
-/// Autoload-Singleton für das Selbstupdate: fragt beim Programmstart GitHub nach einer neueren Version und
-/// hält das Ergebnis für das Hauptmenü bereit. Die Regeln stehen in <see cref="UpdateSuche"/>, die
+/// Autoload-Singleton für das Selbstupdate: fragt beim Programmstart GitHub nach einer neueren Version, hält
+/// das Ergebnis für das Hauptmenü bereit und spielt sie auf Wunsch ein. Die Regeln stehen in <see cref="UpdateSuche"/>, die
 /// Dateiarbeit in <see cref="UpdateInstallation"/>.
 ///
 /// <b>Außerhalb der ausgelieferten Fassung rührt diese Klasse keine Datei an:</b> Im Editor und in den Tests
@@ -28,6 +42,21 @@ public partial class UpdateManager : Node
 
 	private const double SucheZeitgrenzeSekunden = 10;
 
+	/// <summary>
+	/// So lange darf beim Laden kein Byte ankommen. Eine Grenze für den ganzen Download gäbe es bei
+	/// <c>HttpRequest.Timeout</c>, sie träfe aber jeden mit langsamer Leitung.
+	/// </summary>
+	private const ulong StillstandMillisekunden = 30_000;
+
+	/// <summary>
+	/// Ohne eigenen Thread liest <c>HttpRequest</c> höchstens einen Block je Bild. Mit der Vorgabe von 64 KB
+	/// blieben davon 4 MB/s, mit 1 MB bremst nur noch die Leitung. Einen Thread zu nehmen ist keine Lösung:
+	/// Der ließ sich in der Messung nicht abbrechen, solange keine Daten kamen.
+	/// </summary>
+	private const int BlockgroesseBytes = 1024 * 1024;
+
+	private const string VerbindungAbgerissen = "Die Verbindung ist abgerissen.";
+
 	public static UpdateManager Instance { get; private set; }
 
 	[Signal]
@@ -36,7 +65,22 @@ public partial class UpdateManager : Node
 	/// <summary>Die gefundene neuere Version; null, solange keine bekannt ist.</summary>
 	public UpdateAngebot Angebot { get; private set; }
 
+	/// <summary>Woran das Update gerade arbeitet; <see cref="UpdateSchritt.Ruhe"/>, solange keines läuft.</summary>
+	public UpdateSchritt Schritt { get; private set; }
+
+	/// <summary>Bisher geladene Bytes des Pakets.</summary>
+	public long GeladeneBytes { get; private set; }
+
 	private HttpRequest _suche;
+	private HttpRequest _laden;
+
+	/// <summary>
+	/// Ausgang des Ladens: leer bei Erfolg, null bei Abbruch durch den Spieler, sonst der Grund. Eine eigene
+	/// Quelle, weil <c>HttpRequest.CancelRequest</c> kein Ende meldet.
+	/// </summary>
+	private TaskCompletionSource<string> _ladeErgebnis;
+
+	private ulong _letzterFortschritt;
 
 	// Beim Start gemerkt: Unter Linux folgt OS.GetExecutablePath() der Datei, wenn sie umbenannt wird.
 	private string _programm;
@@ -103,5 +147,139 @@ public partial class UpdateManager : Node
 		Angebot = angebot;
 		GD.Print("Update: Version " + angebot.Version + " ist verfügbar.");
 		EmitSignal(SignalName.AngebotGefunden);
+	}
+
+	/// <summary>
+	/// Lädt das Paket, prüft es und setzt die neue Fassung an die Stelle der laufenden. Danach fehlt nur noch
+	/// <see cref="StarteNeu"/>. Scheitert ein Schritt, ist die alte Fassung unverändert.
+	/// </summary>
+	public async Task<UpdateErgebnis> LadeUndTausche(UpdateAngebot angebot)
+	{
+		// Im Editor und in den Tests ist die laufende Programmdatei Godot selbst.
+		if (!IstAusgeliefert)
+			return new UpdateErgebnis(false, false, "Das geht nur in der ausgelieferten Fassung.");
+
+		string grund = await FuehreSchritteAus(angebot);
+		Schritt = UpdateSchritt.Ruhe;
+
+		if (grund != "")
+			UpdateInstallation.RaeumeAuf(_programm, _ladeOrdner);
+
+		return new UpdateErgebnis(grund == "", grund == null, grund);
+	}
+
+	/// <returns>Leer bei Erfolg, null bei Abbruch, sonst der Grund des Scheiterns.</returns>
+	private async Task<string> FuehreSchritteAus(UpdateAngebot angebot)
+	{
+		if (UpdateInstallation.LaeuftMehrfach())
+			return "Conspiratio läuft noch ein zweites Mal. Schließt bitte zuerst das andere Fenster.";
+
+		string grund = UpdateInstallation.PruefeVoraussetzungen(_programm, _ladeOrdner, angebot.Groesse);
+
+		if (grund != "")
+			return grund;
+
+		string paket = _ladeOrdner + "/paket" + (angebot.PaketUrl.EndsWith(".zip") ? ".zip" : ".tar.gz");
+		Schritt = UpdateSchritt.Laden;
+		grund = await Lade(angebot.PaketUrl, paket);
+
+		if (grund != "")
+			return grund;
+
+		// Nebenläufig, damit das Fenster beim Rechnen und Entpacken nicht einfriert. Die Prüfsumme kommt von
+		// Godot: Die von .NET braucht unter Linux das OpenSSL des Systems.
+		Schritt = UpdateSchritt.Pruefen;
+
+		if (await Task.Run(() => FileAccess.GetSha256(paket)) != angebot.Pruefsumme)
+			return "Der Download ist beschädigt.";
+
+		Schritt = UpdateSchritt.Entpacken;
+		grund = await Task.Run(() => UpdateInstallation.Entpacke(paket, _programm));
+
+		if (grund != "")
+			return grund;
+
+		Schritt = UpdateSchritt.Tauschen;
+		return UpdateInstallation.Tausche(_programm);
+	}
+
+	private async Task<string> Lade(string url, string ziel)
+	{
+		GeladeneBytes = 0;
+		_letzterFortschritt = Time.GetTicksMsec();
+		_ladeErgebnis = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		_laden = new HttpRequest { DownloadFile = ziel, DownloadChunkSize = BlockgroesseBytes };
+		_laden.RequestCompleted += OnLadenFertig;
+		AddChild(_laden);
+
+		if (_laden.Request(url) != Error.Ok)
+			_ladeErgebnis.TrySetResult(VerbindungAbgerissen);
+
+		string grund = await _ladeErgebnis.Task;
+
+		_laden.CancelRequest();
+		_laden.QueueFree();
+		_laden = null;
+		return grund;
+	}
+
+	private void OnLadenFertig(long ergebnis, long code, string[] kopfzeilen, byte[] inhalt)
+	{
+		bool geladen = ergebnis == (long)HttpRequest.Result.Success && code == 200;
+
+		if (!geladen)
+			GD.Print("Update: Das Laden ist gescheitert (" + (HttpRequest.Result)ergebnis + ", Code " + code + ").");
+
+		_ladeErgebnis.TrySetResult(geladen ? "" : VerbindungAbgerissen);
+	}
+
+	public override void _Process(double delta)
+	{
+		if (_laden == null)
+			return;
+
+		long geladen = _laden.GetDownloadedBytes();
+
+		if (geladen != GeladeneBytes)
+		{
+			GeladeneBytes = geladen;
+			_letzterFortschritt = Time.GetTicksMsec();
+		}
+		else if (Time.GetTicksMsec() - _letzterFortschritt > StillstandMillisekunden)
+		{
+			GD.Print("Update: Seit " + StillstandMillisekunden / 1000 + " s kommen keine Daten mehr.");
+			_ladeErgebnis.TrySetResult(VerbindungAbgerissen);
+		}
+	}
+
+	/// <summary>Bricht das Laden ab. In den Schritten danach ohne Wirkung.</summary>
+	public void BrecheAb()
+	{
+		if (Schritt == UpdateSchritt.Laden)
+			_ladeErgebnis.TrySetResult(null);
+	}
+
+	/// <summary>
+	/// Beendet das Spiel und startet die neue Fassung mit denselben Startparametern. Der Weg hängt am System:
+	/// <list type="bullet">
+	/// <item>Windows: Die neue darf erst starten, wenn die alte beendet ist. Beide teilen sich den Ordner mit
+	/// den ausgepackten .NET-Dateien, und Windows sperrt die benutzten.</item>
+	/// <item>Linux: Dort riefe <c>SetRestartOnExit</c> die alte Fassung auf, weil Godot den Pfad erst beim
+	/// Beenden nachschlägt und das System der umbenannten Datei folgt. Also gleich mit dem gemerkten Pfad.</item>
+	/// </list>
+	/// </summary>
+	/// <returns>false, wenn sich die neue Fassung nicht starten ließ; dann läuft die alte weiter.</returns>
+	public bool StarteNeu()
+	{
+		string[] parameter = UpdateInstallation.StarteParameter();
+
+		if (OS.GetName() == "Windows")
+			OS.SetRestartOnExit(true, parameter);
+		else if (OS.CreateProcess(_programm, parameter) < 0)
+			return false;
+
+		GetTree().Quit();
+		return true;
 	}
 }
