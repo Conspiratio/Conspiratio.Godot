@@ -29,8 +29,7 @@ public partial class HandelszertifikatDialog : DialogBase
 	{
 		_labelText.Text = ergebnis.UrkundenText;
 
-		SoundManager.Instance.PlayFanfare();
-		SoundManager.Instance.SpieleStimmen(
+		SoundManager.Instance.SpieleFanfareUndStimmen(
 			"res://assets/voice/31_auf_grund_eurer_besonderen_erfolge.wav",
 			"res://assets/voice/31_wird_euch_ab_heute_gestattet_" + ergebnis.RohstoffName.ToLower() + ".wav");
 

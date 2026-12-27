@@ -114,6 +114,15 @@ public partial class WahlDialog : Control
 		BaueKandidaten(ansicht.Waehler.Count);
 		LeereStimmButtons();
 
+		// Die Lib lässt für ausgeschiedene Bewerber andere nachrücken, leer sollte die Liste also nie sein.
+		// Wäre sie es doch, gäbe es für einen menschlichen Wähler keinen Knopf und damit kein Weiter.
+		if (ansicht.Kandidaten.Count == 0)
+		{
+			_labelInfo.Text = "Für dieses Amt hat sich niemand beworben. Es bleibt vorerst unbesetzt.";
+			await WarteWeiter();
+			return;
+		}
+
 		var kandidatenIds = new List<int>();
 		foreach (var kandidat in ansicht.Kandidaten)
 			kandidatenIds.Add(kandidat.SpielerId);
