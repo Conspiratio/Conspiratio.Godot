@@ -9,8 +9,8 @@ name: Release - Godot-Client
 #   3. git tag v<version> && git push origin v<version>
 #   4. den Entwurf unter "Releases" pruefen und veroeffentlichen
 #
-# Aendert ein Pull Request diesen Ablauf oder die Export-Einstellungen, laeuft alles ausser dem
-# Entwurf mit - ein Fehler faellt so vor dem Tag auf. Von Hand geht das ueber workflow_dispatch.
+# Aendert ein Pull Request diesen Ablauf, die Export-Einstellungen oder das Selbstupdate, laeuft alles
+# ausser dem Entwurf mit - ein Fehler faellt so vor dem Tag auf. Von Hand geht das ueber workflow_dispatch.
 on:
   push:
     tags:
@@ -18,6 +18,8 @@ on:
   pull_request:
     paths:
       - '.github/workflows/release.yml'
+      - '.github/scripts/**'
+      - 'assets/scripts/managers/Update*.cs'
       - 'export_presets.cfg'
       - 'docs/releases/**'
   workflow_dispatch:
@@ -137,6 +139,7 @@ jobs:
 
       # Spielt in der fertigen Linux-Fassung, nicht im Projekt: So fallen Dateien auf, die der Export
       # vergessen hat. Eine exportierte Fassung nimmt keinen Szenenpfad an, deshalb die override.cfg.
+      # Ohne Update-Quelle, sonst wuerde ein alter Stand mitten in der Probe die neueste Version anbieten.
       - name: Linux-Fassung spielen lassen
         timeout-minutes: 10
         run: |
@@ -144,7 +147,7 @@ jobs:
           cp -r "$RUNNER_TEMP/linux/Conspiratio" "$RUNNER_TEMP/linux-probe"
           cd "$RUNNER_TEMP/linux-probe"
           chmod +x Conspiratio.x86_64
-          printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n' > override.cfg
+          printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n\n[conspiratio]\n\nupdate/quelle=""\n' > override.cfg
           ./Conspiratio.x86_64 --headless -- --jahre=5 --spieler=2 2>&1 | tee probe.log
           if grep -qE "SCRIPT ERROR|Unhandled exception|Fehler beim" probe.log || ! grep -q "E2E-Durchlauf bestanden" probe.log; then
             echo "::error::Die exportierte Linux-Fassung hat den Spieldurchlauf nicht bestanden."
@@ -168,6 +171,8 @@ jobs:
           fi
 
       # tar.gz fuer Linux, weil ein ZIP und die Workflow-Artefakte das Ausfuehrungsrecht verlieren.
+      # Die Paketnamen, der Ordner "Conspiratio" und die Namen der Programmdateien sind verbindlich: Danach
+      # sucht das Selbstupdate der schon ausgelieferten Versionen (UpdateSuche, UpdateInstallation).
       - name: Verpacken
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -188,6 +193,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/macos-roh"
           (cd "$RUNNER_TEMP/macos" && zip -qry "$RUNNER_TEMP/macos-roh/Conspiratio-$VERSION-macOS.zip" Conspiratio)
           ls -la "$RUNNER_TEMP/pakete" "$RUNNER_TEMP/macos-roh"
+
+      - name: Selbstupdate proben
+        timeout-minutes: 10
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          bash .github/scripts/update-probe.sh "$RUNNER_TEMP/linux/Conspiratio" Conspiratio.x86_64 \
+            "$RUNNER_TEMP/pakete/Conspiratio-$VERSION-Linux.tar.gz"
 
       # Unkomprimiert, die Pakete sind es schon.
       - name: Pakete hochladen
@@ -214,6 +227,12 @@ jobs:
     runs-on: windows-latest
 
     steps:
+      # Nur die Skripte fuer die Selbstupdate-Probe.
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
       - name: Pakete herunterladen
         uses: actions/download-artifact@v4
         with:
@@ -231,12 +250,17 @@ jobs:
         run: |
           set -o pipefail
           cd Conspiratio
-          printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n' > override.cfg
+          printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n\n[conspiratio]\n\nupdate/quelle=""\n' > override.cfg
           ./Conspiratio.exe --headless -- --jahre=5 --spieler=2 2>&1 | tee probe.log
           if grep -qE "SCRIPT ERROR|Unhandled exception|Fehler beim" probe.log || ! grep -q "E2E-Durchlauf bestanden" probe.log; then
             echo "::error::Die exportierte Windows-Fassung hat den Spieldurchlauf nicht bestanden."
             exit 1
           fi
+
+      - name: Selbstupdate proben
+        timeout-minutes: 15
+        shell: bash
+        run: bash .github/scripts/update-probe.sh Conspiratio Conspiratio.exe pakete/*-Windows.zip
 
   # Die Signatur, die Godot unter Linux erzeugt, lehnt macOS 26 ab ("failed parsing DER entitlements"):
   # Das System beendet die App beim Start kommentarlos, obwohl codesign --verify sie fuer gueltig haelt.
@@ -323,7 +347,7 @@ jobs:
         run: |
           set -o pipefail
           cp -R Conspiratio/Conspiratio.app Probe.app
-          printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n' > Probe.app/Contents/MacOS/override.cfg
+          printf '[application]\n\nrun/main_scene="res://scenes/E2eTest.tscn"\n\n[conspiratio]\n\nupdate/quelle=""\n' > Probe.app/Contents/MacOS/override.cfg
           codesign --force --deep --sign - Probe.app
           ./Probe.app/Contents/MacOS/Conspiratio.Godot --headless -- --jahre=5 --spieler=2 2>&1 | tee probe.log
           if grep -qE "SCRIPT ERROR|Unhandled exception|Fehler beim" probe.log || ! grep -q "E2E-Durchlauf bestanden" probe.log; then

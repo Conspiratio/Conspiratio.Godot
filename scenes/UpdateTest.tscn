@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://cupdatetest01"]
+
+[ext_resource type="Script" path="res://assets/scripts/UpdateTreiber.cs" id="1_upd"]
+
+[node name="UpdateTest" type="Node"]
+script = ExtResource("1_upd")

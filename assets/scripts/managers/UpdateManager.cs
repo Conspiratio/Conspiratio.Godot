@@ -264,7 +264,8 @@ public partial class UpdateManager : Node
 	/// Beendet das Spiel und startet die neue Fassung mit denselben Startparametern. Der Weg hängt am System:
 	/// <list type="bullet">
 	/// <item>Windows: Die neue darf erst starten, wenn die alte beendet ist. Beide teilen sich den Ordner mit
-	/// den ausgepackten .NET-Dateien, und Windows sperrt die benutzten.</item>
+	/// den ausgepackten .NET-Dateien, und Windows sperrt die benutzten; die neue startet dann je nach Tempo gar
+	/// nicht. Auch ließe sich die alte Datei noch nicht löschen.</item>
 	/// <item>Linux: Dort riefe <c>SetRestartOnExit</c> die alte Fassung auf, weil Godot den Pfad erst beim
 	/// Beenden nachschlägt und das System der umbenannten Datei folgt. Also gleich mit dem gemerkten Pfad.</item>
 	/// </list>
