@@ -13,6 +13,7 @@ namespace Conspiratio.Godot.assets.scripts.managers;
 public partial class UpdateSuche : RefCounted
 {
 	private static readonly Regex Versionsmuster = new(@"^v?(\d+)\.(\d+)\.(\d+)(?:[-.](.*))?$");
+	private static readonly Regex Stufenmuster = new(@"(alpha|beta|rc)[-.]?(\d*)");
 	private static readonly Regex Pruefsummenmuster = new("^sha256:([0-9a-fA-F]{64})$");
 
 	/// <summary>Stufe einer fertigen Version; darunter liegen alpha (0), beta (1) und rc (2).</summary>
@@ -22,7 +23,7 @@ public partial class UpdateSuche : RefCounted
 
 	/// <summary>
 	/// Vergleicht zwei lesbare Versionen: −1, 0 oder 1. Zuerst zählen die drei Zahlen, dann die Stufe:
-	/// alpha &lt; beta &lt; rc &lt; fertig.
+	/// alpha &lt; beta &lt; rc &lt; fertig, zuletzt deren Nummer: rc &lt; rc1 &lt; rc2.
 	/// </summary>
 	public static int Vergleiche(string a, string b)
 	{
@@ -117,7 +118,9 @@ public partial class UpdateSuche : RefCounted
 
 	private static bool IstVorabversion(string version) => Zerlege(version)[3] < Fertig;
 
-	/// <summary>Zerlegt eine Version in ihre drei Zahlen und die Stufe; null, wenn sie nicht lesbar ist.</summary>
+	/// <summary>
+	/// Zerlegt eine Version in ihre drei Zahlen, die Stufe und deren Nummer; null, wenn sie nicht lesbar ist.
+	/// </summary>
 	private static int[] Zerlege(string version)
 	{
 		var treffer = Versionsmuster.Match(version ?? "");
@@ -125,7 +128,7 @@ public partial class UpdateSuche : RefCounted
 		if (!treffer.Success)
 			return null;
 
-		var teile = new int[4];
+		var teile = new int[5];
 
 		for (int i = 0; i < 3; i++)
 		{
@@ -133,8 +136,12 @@ public partial class UpdateSuche : RefCounted
 				return null;
 		}
 
-		string rest = treffer.Groups[4].Value.ToLowerInvariant();
-		teile[3] = rest.Contains("alpha") ? 0 : rest.Contains("beta") ? 1 : rest.Contains("rc") ? 2 : Fertig;
+		var stufe = Stufenmuster.Match(treffer.Groups[4].Value.ToLowerInvariant());
+		teile[3] = stufe.Groups[1].Value switch { "alpha" => 0, "beta" => 1, "rc" => 2, _ => Fertig };
+
+		if (stufe.Groups[2].Length > 0 && !int.TryParse(stufe.Groups[2].Value, out teile[4]))
+			return null;
+
 		return teile;
 	}
 

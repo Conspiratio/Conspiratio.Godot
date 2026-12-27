@@ -18,6 +18,16 @@ public partial class UpdateTreiber : Node
 	private const double SucheSekunden = 15;
 	private const double HaltenSekunden = 30;
 
+	private const string Marke = "Marke der Update-Probe";
+
+	/// <summary>
+	/// Godots Liste der ausgepackten .NET-Dateien. Nur wenn sie von der mitgelieferten abweicht, packt eine
+	/// Fassung beim Start neu aus. In der Probe sind alte und neue Fassung gleich, bei einem echten Update nie –
+	/// deshalb trägt die Probe vor dem Neustart eine Marke ein.
+	/// </summary>
+	private static readonly string Dateiliste =
+		Path.Combine(Path.GetDirectoryName(typeof(UpdateTreiber).Assembly.Location) ?? "", ".dotnet-publish-manifest");
+
 	private string _protokoll;
 
 	public override async void _Ready()
@@ -38,17 +48,23 @@ public partial class UpdateTreiber : Node
 		Schreibe("START " + OS.GetExecutablePath() + " | " + string.Join(" ", UpdateInstallation.StarteParameter()));
 
 		if (neuGestartet)
+		{
+			if (File.ReadAllText(Dateiliste).Contains(Marke))
+				Schreibe("REST Die .NET-Dateien stammen noch von der alten Fassung.");
+
+			MeldeLadeordner();
 			Schreibe("NEUSTART");
+		}
 		else if (parameter.Contains("--halten"))
 			await Warte(HaltenSekunden);
-		else if (await Aktualisiere())
+		else if (await Aktualisiere(parameter.Contains("--abbrechen")))
 			return;
 
 		GetTree().Quit();
 	}
 
 	/// <returns>true, wenn das Spiel sich gerade selbst beendet und neu startet.</returns>
-	private async Task<bool> Aktualisiere()
+	private async Task<bool> Aktualisiere(bool abbrechen)
 	{
 		ulong ende = Time.GetTicksMsec() + (ulong)(SucheSekunden * 1000);
 
@@ -61,21 +77,39 @@ public partial class UpdateTreiber : Node
 			return false;
 		}
 
-		var ergebnis = await UpdateManager.Instance.LadeUndTausche(UpdateManager.Instance.Angebot);
+		var update = UpdateManager.Instance.LadeUndTausche(UpdateManager.Instance.Angebot);
+
+		if (abbrechen)
+		{
+			while (UpdateManager.Instance.GeladeneBytes == 0 && !update.IsCompleted)
+				await Warte(0.1);
+
+			UpdateManager.Instance.BrecheAb();
+		}
+
+		var ergebnis = await update;
 
 		if (!ergebnis.Erfolg)
 		{
-			Schreibe("FEHLER " + ergebnis.Grund);
+			MeldeLadeordner();
+			Schreibe(ergebnis.Abgebrochen ? "ABGEBROCHEN" : "FEHLER " + ergebnis.Grund);
 			return false;
 		}
 
 		Schreibe("TAUSCH");
+		File.AppendAllText(Dateiliste, Marke + "\n");
 
 		if (UpdateManager.Instance.StarteNeu())
 			return true;
 
 		Schreibe("FEHLER Der Neustart ist gescheitert.");
 		return false;
+	}
+
+	private void MeldeLadeordner()
+	{
+		if (DirAccess.DirExistsAbsolute("user://update"))
+			Schreibe("REST Der Ordner mit dem Download ist noch da.");
 	}
 
 	private async Task Warte(double sekunden) =>

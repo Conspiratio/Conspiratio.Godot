@@ -57,6 +57,9 @@ public partial class UpdateManager : Node
 
 	private const string VerbindungAbgerissen = "Die Verbindung ist abgerissen.";
 
+	private const string LaeuftZweimal =
+		"Conspiratio läuft noch ein zweites Mal. Schließt bitte zuerst das andere Fenster.";
+
 	public static UpdateManager Instance { get; private set; }
 
 	[Signal]
@@ -108,9 +111,21 @@ public partial class UpdateManager : Node
 		AddChild(_suche);
 
 		if (IstAusgeliefert)
-			UpdateInstallation.RaeumeAuf(_programm, _ladeOrdner);
+			RaeumeBeimStartAuf();
 
 		StarteSuche();
+	}
+
+	/// <summary>
+	/// Räumt auf, was ein früheres Update hinterlassen hat. Läuft das Spiel schon, lädt es vielleicht gerade
+	/// eine neue Version; dann bleibt deren Download unangetastet.
+	/// </summary>
+	private void RaeumeBeimStartAuf()
+	{
+		if (UpdateInstallation.LaeuftMehrfach())
+			UpdateInstallation.LoescheAlteFassung(_programm);
+		else
+			UpdateInstallation.RaeumeAuf(_programm, _ladeOrdner);
 	}
 
 	/// <summary>
@@ -162,7 +177,10 @@ public partial class UpdateManager : Node
 		string grund = await FuehreSchritteAus(angebot);
 		Schritt = UpdateSchritt.Ruhe;
 
-		if (grund != "")
+		// Nach einem Erfolg nur den Download: Die alte Fassung läuft noch, um sie kümmert sich die neue.
+		if (grund == "")
+			UpdateInstallation.LoescheDownload(_ladeOrdner);
+		else
 			UpdateInstallation.RaeumeAuf(_programm, _ladeOrdner);
 
 		return new UpdateErgebnis(grund == "", grund == null, grund);
@@ -172,7 +190,7 @@ public partial class UpdateManager : Node
 	private async Task<string> FuehreSchritteAus(UpdateAngebot angebot)
 	{
 		if (UpdateInstallation.LaeuftMehrfach())
-			return "Conspiratio läuft noch ein zweites Mal. Schließt bitte zuerst das andere Fenster.";
+			return LaeuftZweimal;
 
 		string grund = UpdateInstallation.PruefeVoraussetzungen(_programm, _ladeOrdner, angebot.Groesse);
 
@@ -198,6 +216,10 @@ public partial class UpdateManager : Node
 
 		if (grund != "")
 			return grund;
+
+		// Noch einmal: Während des Ladens vergehen Minuten, in denen leicht jemand das Spiel erneut startet.
+		if (UpdateInstallation.LaeuftMehrfach())
+			return LaeuftZweimal;
 
 		Schritt = UpdateSchritt.Tauschen;
 		return UpdateInstallation.Tausche(_programm);

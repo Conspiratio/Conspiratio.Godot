@@ -34,6 +34,11 @@ func check_vergleich() -> void:
 	erwarte(Suche.Vergleiche("1.0.0-godot", "1.0.0-godot-rc") == 1, "Fertig ist neuer als rc")
 	erwarte(Suche.Vergleiche("1.0.0-godot-beta", "1.0.0-godot-rc") == -1, "beta ist aelter als rc")
 	erwarte(Suche.Vergleiche("1.0.0-godot-alpha", "1.0.0-godot-beta") == -1, "alpha ist aelter als beta")
+	erwarte(Suche.Vergleiche("1.0.0-godot-rc2", "1.0.0-godot-rc1") == 1, "rc2 ist neuer als rc1")
+	erwarte(Suche.Vergleiche("1.0.0-godot-beta.10", "1.0.0-godot-beta.9") == 1, "beta.10 ist neuer als beta.9")
+	erwarte(Suche.Vergleiche("1.0.0-godot-beta2", "1.0.0-godot-beta") == 1, "beta2 ist neuer als beta")
+	erwarte(Suche.Vergleiche("1.0.0-godot-rc1", "1.0.0-godot-beta9") == 1, "Die Stufe zaehlt vor ihrer Nummer")
+	erwarte(Suche.Vergleiche("1.0.0-godot", "1.0.0-godot-rc9") == 1, "Fertig ist neuer als jeder rc")
 
 
 func check_auswahl() -> void:

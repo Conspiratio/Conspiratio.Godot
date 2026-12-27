@@ -176,11 +176,19 @@ public partial class UpdateInstallation : RefCounted
 	/// </summary>
 	public static void RaeumeAuf(string programm, string ladeOrdner)
 	{
+		LoescheAlteFassung(programm);
+		LoescheDatei(programm + EndungNeu);
+		LoescheDownload(ladeOrdner);
+	}
+
+	public static void LoescheAlteFassung(string programm)
+	{
 		if (File.Exists(programm))
 			LoescheDatei(programm + EndungAlt);
+	}
 
-		LoescheDatei(programm + EndungNeu);
-
+	public static void LoescheDownload(string ladeOrdner)
+	{
 		try
 		{
 			if (Directory.Exists(ladeOrdner))
