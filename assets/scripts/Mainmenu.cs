@@ -1,4 +1,7 @@
+using System;
 using System.Diagnostics;
+using System.Linq;
+using System.Threading.Tasks;
 using Conspiratio.Godot.assets.scripts.controls;
 using Conspiratio.Godot.assets.scripts.managers;
 using Conspiratio.Lib.Allgemein;
@@ -14,12 +17,15 @@ public partial class Mainmenu : Control
 	public NodePath LinkButtonVersionPath { get; set; }
 
 	private Main _main;
+	private LinkButtonWithSounds _linkButtonUpdate;
 	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
 		var linkButtonVersion = GetNode<LinkButtonWithSounds>(LinkButtonVersionPath);
 		linkButtonVersion.Text = "Klicken für Changelog - Version " + ProjectSettings.GetSetting("application/config/version");
+
+		_linkButtonUpdate = GetNode<LinkButtonWithSounds>("LinkButtonUpdate");
 
 		_main = GetParent<Main>();
 
@@ -31,7 +37,7 @@ public partial class Mainmenu : Control
 
 		StarteMenuemusik();
 
-		BieteCrashMeldungAn();
+		BegruesseSpieler();
 	}
 
 	public override void _ExitTree()
@@ -40,6 +46,80 @@ public partial class Mainmenu : Control
 		// Ereignis das entladene Menü am Leben und riefe später auf ein freigegebenes Objekt.
 		if (SoundManager.Instance != null)
 			SoundManager.Instance.EinmaligesStueckBeendet -= StarteMenuemusik;
+
+		if (UpdateManager.Instance != null)
+			UpdateManager.Instance.AngebotGefunden -= ZeigeUpdateHinweis;
+	}
+
+	/// <summary>
+	/// Stellt die Fragen, die beim Öffnen des Menüs anstehen: zuerst die nach dem letzten Absturz, dann die
+	/// nach einer neuen Version. Beide teilen sich den Ja/Nein-Dialog, deshalb strikt nacheinander.
+	///
+	/// Gewartet wird ein Frame, weil das Menü vor seinem Elternknoten <see cref="Main"/> fertig ist und erst
+	/// der die Dialoge an <c>SW.UI</c> übergibt. Ohne das scheiterte die Absturzfrage bei jedem Start.
+	/// </summary>
+	private async void BegruesseSpieler()
+	{
+		await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+		if (!IsInstanceValid(this))
+			return;
+
+		await BieteCrashMeldungAn();
+
+		if (!IsInstanceValid(this) || UpdateManager.Instance == null)
+			return;
+
+		UpdateManager.Instance.AngebotGefunden += ZeigeUpdateHinweis;
+		ZeigeUpdateHinweis();
+	}
+
+	/// <summary>
+	/// Zeigt die Zeile mit der neuen Version und fragt einmal je Version nach. Ist gerade etwas anderes
+	/// offen oder läuft schon ein Spiel, bleibt es bei der Zeile, und gefragt wird beim nächsten Mal.
+	/// </summary>
+	private async void ZeigeUpdateHinweis()
+	{
+		var angebot = UpdateManager.Instance.Angebot;
+
+		if (angebot == null)
+			return;
+
+		_linkButtonUpdate.Text = "Neue Version " + angebot.Kurzversion + " verfügbar";
+		_linkButtonUpdate.Show();
+
+		if (ClientSettings.ZuletztGefragteVersion == angebot.Version || !IstMenueFrei())
+			return;
+
+		ClientSettings.ZuletztGefragteVersion = angebot.Version;
+		await FrageNachUpdate();
+	}
+
+	/// <summary>
+	/// Liegt nichts über dem Menü? Es bleibt auch während eines Spiels sichtbar, verdeckt vom Kontor – die
+	/// eigene Sichtbarkeit sagt darüber also nichts.
+	/// </summary>
+	private bool IstMenueFrei() =>
+		_main.GetChildren().OfType<Control>().All(knoten => knoten == this || !knoten.Visible);
+
+	private async Task FrageNachUpdate()
+	{
+		var angebot = UpdateManager.Instance.Angebot;
+		string frage = "Conspiratio " + angebot.Kurzversion + " ist erschienen";
+
+		if (angebot.HatPaket)
+			frage += " (" + Math.Round(angebot.Groesse / 1_000_000d) + " MB). Soll das Spiel die neue Version laden und danach neu starten?";
+		else
+			frage += ". Wollt Ihr die Downloadseite öffnen?";
+
+		if (await SW.UI.YesNoQuestion.ShowDialogText(frage,
+			    angebot.HatPaket ? "Ja, aktualisieren" : "Ja, öffnen", "Später") != DialogResultGame.Yes)
+			return;
+
+		if (angebot.HatPaket)
+			await _main.UpdateDialog.ShowDialog(angebot);
+		else
+			OS.ShellOpen(angebot.Seite);
 	}
 
 	/// <summary>
@@ -61,7 +141,7 @@ public partial class Mainmenu : Control
 	/// Wurde beim letzten Lauf ein Absturz erfasst, bietet das Hauptmenü einmalig an, ihn zu melden.
 	/// Bei Zustimmung öffnet sich der Melde-Dialog im Fehlermodus; sonst wird der Absturz quittiert.
 	/// </summary>
-	private async void BieteCrashMeldungAn()
+	private async Task BieteCrashMeldungAn()
 	{
 		if (DiagnoseManager.Instance == null || !DiagnoseManager.Instance.LiegtCrashVor())
 			return;
@@ -69,7 +149,7 @@ public partial class Mainmenu : Control
 		if (await SW.UI.YesNoQuestion.ShowDialogText(
 			    "Beim letzten Start ist ein Fehler aufgetreten. Möchtet Ihr ihn an die Entwickler melden?",
 			    "Ja, melden", "Nein, verwerfen") == DialogResultGame.Yes)
-			_main.DiagnoseDialog.ShowDialog(true);
+			await _main.DiagnoseDialog.ShowDialog(true);
 		else
 			DiagnoseManager.Instance.CrashQuittieren();
 	}
@@ -119,6 +199,11 @@ public partial class Mainmenu : Control
 	private void _on_button_feedback_pressed()
 	{
 		_main.DiagnoseDialog.ShowDialog();
+	}
+
+	private async void _on_link_button_update_pressed()
+	{
+		await FrageNachUpdate();
 	}
 
 	private async void _on_link_button_version_pressed()

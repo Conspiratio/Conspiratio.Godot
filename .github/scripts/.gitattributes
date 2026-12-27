@@ -1,0 +1,2 @@
+# Bash scheitert an CRLF, und git legt Textdateien unter Windows sonst so ab.
+*.sh text eol=lf

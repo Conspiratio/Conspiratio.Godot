@@ -140,6 +140,20 @@ public static class ClientSettings
 		set => SetValue("optionen", "ki_aggressivitaet_prozent", value);
 	}
 
+	/// <summary>Soll das Spiel beim Start auf GitHub nach einer neuen Version suchen?</summary>
+	public static bool NachUpdatesSuchen
+	{
+		get => GetBool("optionen", "nach_updates_suchen", true);
+		set => SetValue("optionen", "nach_updates_suchen", value);
+	}
+
+	/// <summary>Die Version, nach der das Hauptmenü schon gefragt hat. Jede wird nur einmal angeboten.</summary>
+	public static string ZuletztGefragteVersion
+	{
+		get => GetString("update", "zuletzt_gefragt", "");
+		set => SetValue("update", "zuletzt_gefragt", value);
+	}
+
 	private static string GetString(string section, string key, string standard)
 	{
 		var config = new ConfigFile();

@@ -22,6 +22,7 @@ public partial class OptionenDialog : DialogBase
 	private controls.CheckBoxWithSounds _checkMilitaer;
 	private controls.CheckBoxWithSounds _checkDuelle;
 	private controls.CheckBoxWithSounds _checkVollbild;
+	private controls.CheckBoxWithSounds _checkUpdates;
 
 	private HSlider _sliderMusik;
 	private HSlider _sliderEffekt;
@@ -45,6 +46,7 @@ public partial class OptionenDialog : DialogBase
 		_checkMilitaer = GetNode<controls.CheckBoxWithSounds>("Rahmen/VBoxChecks/CheckMilitaer");
 		_checkDuelle = GetNode<controls.CheckBoxWithSounds>("Rahmen/VBoxChecks/CheckDuelle");
 		_checkVollbild = GetNode<controls.CheckBoxWithSounds>("Rahmen/VBoxChecks/CheckVollbild");
+		_checkUpdates = GetNode<controls.CheckBoxWithSounds>("Rahmen/VBoxChecks/CheckUpdates");
 
 		_sliderMusik = GetNode<HSlider>("Rahmen/VBoxSlider/SliderMusik");
 		_sliderEffekt = GetNode<HSlider>("Rahmen/VBoxSlider/SliderEffekt");
@@ -64,6 +66,7 @@ public partial class OptionenDialog : DialogBase
 		_checkMilitaer.Toggled += an => ClientSettings.MilitaerereignisseKiAnzeigen = an;
 		_checkDuelle.Toggled += an => ClientSettings.DuelleInteraktiv = an;
 		_checkVollbild.Toggled += OnVollbildGeaendert;
+		_checkUpdates.Toggled += an => ClientSettings.NachUpdatesSuchen = an;
 
 		_sliderMusik.ValueChanged += wert => OnLautstaerke(AudioEinstellungen.BusMusik, (int)wert);
 		_sliderEffekt.ValueChanged += wert => OnLautstaerke(AudioEinstellungen.BusEffekt, (int)wert);
@@ -100,6 +103,7 @@ public partial class OptionenDialog : DialogBase
 		_checkMilitaer.ButtonPressed = ClientSettings.MilitaerereignisseKiAnzeigen;
 		_checkDuelle.ButtonPressed = ClientSettings.DuelleInteraktiv;
 		_checkVollbild.ButtonPressed = ClientSettings.Vollbild;
+		_checkUpdates.ButtonPressed = ClientSettings.NachUpdatesSuchen;
 
 		_sliderMusik.Value = ClientSettings.MusikLautstaerke;
 		_sliderEffekt.Value = ClientSettings.EffektLautstaerke;
