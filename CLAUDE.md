@@ -57,10 +57,12 @@ scene loading, layout and interaction. `.github/workflows/build.yml` guards the 
 push — it builds and runs the headless smoke test, which also fails when the referenced
 `Conspiratio.Lib` version is not published on nuget.org.
 
-Two GDScript tests in `tests/` click through the menus and run in CI as well:
-`local_game_startup.gd` (nine hot-seat players up to the first turn) and `main_menu.gd` (options, dialogs
-above the save menus, deleting saves). Run them with
-`& $godot --headless --path . --script tests/main_menu.gd`. Both redirect `user://` and, through the
+Four GDScript tests in `tests/` run in CI as well: `local_game_startup.gd` (nine hot-seat players up to the
+first turn) and `main_menu.gd` (options, dialogs above the save menus, deleting saves, the update hint)
+click through the menus, `update.gd` checks the rules and file work of the self-update, and
+`crash_question.gd` the question after a crash. Run them with
+`& $godot --headless --path . --script tests/main_menu.gd`; `crash_question.gd` needs the caller to redirect
+the user folder and provide a crash file, see `build.yml`. The others redirect `user://` and, through the
 environment variable `CONSPIRATIO_SPIELSTAENDE`, the save folder — keep that when adding a test, since the
 real folder also holds the player's `profile.json`.
 
@@ -612,6 +614,33 @@ Discovered the hard way; check these before designing around an assumption:
 - **Controls instantiated in code inherit the parchment theme** (dark brown text), which is invisible on a dark full-screen background. Give such buttons explicit theme overrides (`AddThemeColorOverride("font_color", …)`, `font_outline_color`, `outline_size`) and `SizeFlagsHorizontal = SizeFlags.ShrinkCenter` to centre them in a `VBoxContainer`. See `DuellDialog.StyleAuswahlKnopf`.
 - **Choice buttons in a dialog**: reuse the pattern from `GerichtDialog.WaehleOption` — instantiate `LinkButtonWithSounds.tscn` into a `VBoxContainer`, resolve a `TaskCompletionSource<int>` from `Pressed`, then clear the box. While such a choice is open, `ui_next_or_close` must do nothing (a button press is required); guard for it in the dialog's `OnNextOrClose`.
 - **Settings**: `ClientSettings` (`assets/scripts/managers/ClientSettings.cs`) wraps a Godot `ConfigFile` at `user://client.cfg` (audio volumes, feature toggles like `StatistikAnzeigen`/`TippsAnzeigen` that gate optional turn events). Audio runs through buses `Musik`/`Effekt`/`Stimmen` defined in `default_bus_layout.tres`; `AudioEinstellungen` applies the saved volumes.
+- **Self-update**: `UpdateManager` (autoload) asks GitHub for the release list at startup and does the
+  download, `UpdateSuche` holds the rules (version comparison, which package), `UpdateInstallation` the file
+  work, `UpdateDialog` the progress window. Windows and Linux swap the program file, macOS only opens the
+  download page. Things that were measured and are not obvious:
+  - **Outside an exported build it must never touch a file** (`OS.HasFeature("template")`): in the editor and
+    in the tests `OS.GetExecutablePath()` is Godot itself. For the same reason no search happens there.
+  - **The running file cannot be overwritten, but it can be renamed** — on both systems. So the running
+    version moves to `.alt` and the new one deletes it at its first start.
+  - **Restarting differs per system.** Windows needs `OS.SetRestartOnExit`: started right away, the new
+    version may find the unpacked .NET files in the shared `%LOCALAPPDATA%\data_…` folder locked and die (a
+    race, it does not fail every time), and it cannot delete the old file yet.
+    Linux needs `OS.CreateProcess` with the path remembered at startup, because there the executable path
+    follows the rename and `SetRestartOnExit` would start the old version again.
+  - **`OS.GetCmdlineArgs()` is incomplete in an exported build** — whatever Godot consumed itself
+    (`--rendering-method`, `--headless`) is missing. See `UpdateInstallation.StarteParameter`.
+  - **Never set `HttpRequest.UseThreads`**: cancelling then blocks while no data arrives. Without it a large
+    `DownloadChunkSize` is what makes the download fast. `Timeout` covers the whole download, so the
+    stall limit is our own, and `CancelRequest` emits no `RequestCompleted`.
+  - `/releases/latest` ignores prereleases and returns 404 as long as there are only betas.
+  - **Package names, the folder `Conspiratio/` and the program names inside are a contract** with every
+    version already shipped. Renaming them in `release.yml` strands those players.
+  - The project setting `conspiratio/update/quelle` overrides the address; empty turns the search off. An
+    `override.cfg` next to an exported build can set it.
+  - Only an exported build can prove the swap and the restart:
+    `bash .github/scripts/update-probe.sh <game folder> <program file> <package>` plays one successful and
+    four failing updates against a local server (about two minutes, no other instance may be running).
+    `release.yml` runs it on Linux and Windows.
 - **Show/hide pattern**: dialogs implement `ShowAndEnableInput()` / `HideAndDisableInput()` (visibility + `SetProcessInput`). The input action `ui_next_or_close` (right mouse button or Esc) closes/cancels the active dialog — every dialog handles it in `_Input`.
 - **Sounds**: `SoundManager` is an autoload singleton (`SoundManager.Instance`). UI controls must use the sound-enabled variants in `scenes/controls/` (`ButtonWithSounds`, `CheckBoxWithSounds`, `LinkButtonWithSounds`) instead of plain Godot controls.
 - **Theming**: global theme at `assets/resources/standard_theme.tres`. The **design resolution is 1600×900** — all scenes are laid out in these coordinates; `canvas_items` stretch (aspect `keep`) scales the whole UI to the actual window size, so never write resolution-dependent code.

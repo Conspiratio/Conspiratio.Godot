@@ -1,5 +1,19 @@
 ﻿# Changelog Conspiratio Godot
 
+## [Unreleased]
+
+### [DE]
+
+- Neue Versionen: Das Spiel sucht beim Start auf GitHub nach einer neueren Version und bietet sie im Hauptmenü an. Unter Windows und Linux lädt und installiert es sie auf Wunsch selbst und startet danach neu, auf dem Mac öffnet es die Downloadseite. Eure Spielstände und Einstellungen bleiben, wie sie sind. Abschalten lässt sich die Suche in den Einstellungen mit „Beim Start nach neuer Version suchen“.
+- Dieses eine Mal müsst Ihr die neue Version noch von Hand herunterladen. Ab der darauffolgenden übernimmt das Spiel das.
+- Nach einem Absturz fragt das Spiel beim nächsten Start wieder, ob Ihr einen Fehlerbericht erstellen wollt. Die Frage gab es schon, sie erschien durch einen Fehler aber nie.
+
+### [EN]
+
+- New versions: at startup the game looks for a newer version on GitHub and offers it in the main menu. On Windows and Linux it downloads and installs it for you if you wish and then restarts; on the Mac it opens the download page. Your savegames and settings stay as they are. You can turn the search off in the settings (“Beim Start nach neuer Version suchen”).
+- You still have to download this one version by hand. From the next one on, the game takes care of it.
+- After a crash, the game asks at the next start whether you want to create an error report. The question already existed, but a bug kept it from ever appearing.
+
 ## 0.9.1-godot-beta
 
 _27.12.2026_
