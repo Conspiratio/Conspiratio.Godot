@@ -1,6 +1,8 @@
 ﻿# Changelog Conspiratio Godot
 
-## [Unreleased]
+## 0.9.1-godot-beta
+
+_27.12.2026_
 
 ### [DE]
 
