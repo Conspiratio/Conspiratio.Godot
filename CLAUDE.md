@@ -624,7 +624,8 @@ Discovered the hard way; check these before designing around an assumption:
     version moves to `.alt` and the new one deletes it at its first start.
   - **Restarting differs per system.** Windows needs `OS.SetRestartOnExit`: started right away, the new
     version may find the unpacked .NET files in the shared `%LOCALAPPDATA%\data_…` folder locked and die (a
-    race, it does not fail every time), and it cannot delete the old file yet.
+    race, it does not fail every time), and it cannot delete the old file yet. The probe below does **not**
+    catch this reliably: with `CreateProcess` on Windows it failed once and passed once.
     Linux needs `OS.CreateProcess` with the path remembered at startup, because there the executable path
     follows the rename and `SetRestartOnExit` would start the old version again.
   - **`OS.GetCmdlineArgs()` is incomplete in an exported build** — whatever Godot consumed itself
@@ -632,14 +633,18 @@ Discovered the hard way; check these before designing around an assumption:
   - **Never set `HttpRequest.UseThreads`**: cancelling then blocks while no data arrives. Without it a large
     `DownloadChunkSize` is what makes the download fast. `Timeout` covers the whole download, so the
     stall limit is our own, and `CancelRequest` emits no `RequestCompleted`.
+  - **A second instance is checked twice**, before the download and right before the swap, and a starting
+    instance leaves the shared download folder alone while another one runs.
   - `/releases/latest` ignores prereleases and returns 404 as long as there are only betas.
   - **Package names, the folder `Conspiratio/` and the program names inside are a contract** with every
     version already shipped. Renaming them in `release.yml` strands those players.
   - The project setting `conspiratio/update/quelle` overrides the address; empty turns the search off. An
     `override.cfg` next to an exported build can set it.
   - Only an exported build can prove the swap and the restart:
-    `bash .github/scripts/update-probe.sh <game folder> <program file> <package>` plays one successful and
-    four failing updates against a local server (about two minutes, no other instance may be running).
+    `bash .github/scripts/update-probe.sh <game folder> <program file> <package> [<case>...]` plays one
+    successful and six failing updates against a local server (about two minutes, no other instance may be
+    running). Godot unpacks its .NET files only when their list differs from the embedded one, so the probe
+    marks that list before the restart; updating a build to itself would otherwise skip the risky part.
     `release.yml` runs it on Linux and Windows.
 - **Show/hide pattern**: dialogs implement `ShowAndEnableInput()` / `HideAndDisableInput()` (visibility + `SetProcessInput`). The input action `ui_next_or_close` (right mouse button or Esc) closes/cancels the active dialog — every dialog handles it in `_Input`.
 - **Sounds**: `SoundManager` is an autoload singleton (`SoundManager.Instance`). UI controls must use the sound-enabled variants in `scenes/controls/` (`ButtonWithSounds`, `CheckBoxWithSounds`, `LinkButtonWithSounds`) instead of plain Godot controls.
